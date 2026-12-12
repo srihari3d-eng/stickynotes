@@ -1,12 +1,19 @@
 {
-  "background_color": "#ffffff",
-  "dir": "ltr",
-  "display": "standalone",
   "name": "Sticky Notes",
-  "orientation": "any",
-  "scope": "/",
   "short_name": "Sticky Notes",
-  "start_url": "/",
-  "theme_color": "#ffffff",
-  "description": "It is a Sticky Notes used for Mobile Users"
+  "description": "It is a Sticky Notes used for Mobile Users",
+  "start_url": "/stickynotes/",
+  "scope": "/stickynotes/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#444444",
+  "theme_color": "#444444",
+  "icons": [
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
 }
