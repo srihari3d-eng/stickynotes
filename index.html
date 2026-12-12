@@ -194,6 +194,9 @@
       font-weight: 600;
       cursor: pointer;
     }
+    .te-btn.recording, .record-btn.recording {
+      background: #111827;
+    }
     .speech-status {
       font-size: 11px;
       color: #374151;
@@ -247,9 +250,6 @@
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
-    }
-    .record-btn.recording {
-      background: #111827;
     }
 
     #audioPreviewBox {
@@ -355,7 +355,7 @@
 </head>
 <body>
 
-  <button id="reopenBtn" class="hidden" onclick="openCard()">Open Sticky Note</button>
+  <button type="button" id="reopenBtn" class="hidden">Open Sticky Note</button>
 
   <div id="noteCard" class="color-yellow">
     <div id="dragHeader" class="drag-handle">
@@ -367,26 +367,26 @@
         </div>
       </div>
 
-      <div class="top-controls" onmousedown="event.stopPropagation()" ontouchstart="event.stopPropagation()">
-        <button type="button" class="color-dot dot-yellow" onclick="setColor('color-yellow')" title="Yellow"></button>
-        <button type="button" class="color-dot dot-green" onclick="setColor('color-green')" title="Green"></button>
-        <button type="button" class="color-dot dot-blue" onclick="setColor('color-blue')" title="Blue"></button>
-        <button type="button" class="color-dot dot-pink" onclick="setColor('color-pink')" title="Pink"></button>
-        <button type="button" class="reset-btn" onclick="resetPosition()" title="Reset Position">↺</button>
-        <button type="button" class="close-btn" onclick="closeCard()" title="Close">✕</button>
+      <div id="topControls" class="top-controls">
+        <button type="button" id="dotYellow" class="color-dot dot-yellow" title="Yellow"></button>
+        <button type="button" id="dotGreen" class="color-dot dot-green" title="Green"></button>
+        <button type="button" id="dotBlue" class="color-dot dot-blue" title="Blue"></button>
+        <button type="button" id="dotPink" class="color-dot dot-pink" title="Pink"></button>
+        <button type="button" id="resetPosBtn" class="reset-btn" title="Reset Position">↺</button>
+        <button type="button" id="closeCardBtn" class="close-btn" title="Close">✕</button>
       </div>
     </div>
 
     <div class="mode-row">
-      <button type="button" id="btnTextMode" class="mode-btn active" onclick="switchMode('text')">Text</button>
-      <button type="button" id="btnDrawMode" class="mode-btn" onclick="switchMode('draw')">Draw</button>
-      <button type="button" class="clear-btn" onclick="clearCurrent()" title="Clear">Clear</button>
+      <button type="button" id="btnTextMode" class="mode-btn active">Text</button>
+      <button type="button" id="btnDrawMode" class="mode-btn">Draw</button>
+      <button type="button" id="clearBtn" class="clear-btn" title="Clear">Clear</button>
     </div>
 
     <div id="textAreaWrapper">
       <textarea id="noteText" lang="en" placeholder="Type note in English or use Telugu Voice..."></textarea>
       <div class="voice-row">
-        <button type="button" id="teDictateBtn" class="te-btn" onclick="toggleTeluguSpeech()">Telugu Voice to Text</button>
+        <button type="button" id="teDictateBtn" class="te-btn">Telugu Voice to Text</button>
         <span id="speechStatus" class="speech-status"></span>
       </div>
     </div>
@@ -400,15 +400,15 @@
         <span>🔔</span>
         <input id="reminderInput" type="datetime-local" />
       </div>
-      <button type="button" id="recordBtn" class="record-btn" onclick="toggleRecording()">🎙️ Record Audio</button>
+      <button type="button" id="recordBtn" class="record-btn">🎙️ Record Audio</button>
     </div>
 
     <div id="audioPreviewBox" class="hidden">
       <audio id="audioPlayer" controls></audio>
-      <button type="button" class="del-audio-btn" onclick="deleteAudio()" title="Delete Audio">✕</button>
+      <button type="button" id="delAudioBtn" class="del-audio-btn" title="Delete Audio">✕</button>
     </div>
 
-    <button type="button" class="save-btn" onclick="saveNote()">+ Save Sticky Note</button>
+    <button type="button" id="saveNoteBtn" class="save-btn">+ Save Sticky Note</button>
   </div>
 
   <div id="savedSection">
@@ -420,359 +420,391 @@
   </div>
 
   <script>
-    const card = document.getElementById('noteCard');
-    const reopenBtn = document.getElementById('reopenBtn');
-    const savedSection = document.getElementById('savedSection');
-    const dragHeader = document.getElementById('dragHeader');
+    (function() {
+      const card = document.getElementById('noteCard');
+      const reopenBtn = document.getElementById('reopenBtn');
+      const savedSection = document.getElementById('savedSection');
+      const dragHeader = document.getElementById('dragHeader');
+      const topControls = document.getElementById('topControls');
 
-    let currentColor = 'color-yellow';
-    let currentMode = 'text';
-    let posX = 0;
-    let posY = 0;
-    let isDragging = false;
-    let dragStartX = 0;
-    let dragStartY = 0;
+      let currentColor = 'color-yellow';
+      let currentMode = 'text';
+      let posX = 0;
+      let posY = 0;
+      let isDragging = false;
+      let dragStartX = 0;
+      let dragStartY = 0;
 
-    let mediaRecorder = null;
-    let audioChunks = [];
-    let currentAudioDataUrl = null;
-    let isRecording = false;
+      let mediaRecorder = null;
+      let audioChunks = [];
+      let currentAudioDataUrl = null;
+      let isRecording = false;
 
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    let recognition = null;
-    let isListeningTelugu = false;
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      let recognition = null;
+      let isListeningTelugu = false;
 
-    function closeCard() {
-      card.classList.add('hidden');
-      savedSection.classList.add('hidden');
-      reopenBtn.classList.remove('hidden');
-    }
-
-    function openCard() {
-      card.classList.remove('hidden');
-      savedSection.classList.remove('hidden');
-      reopenBtn.classList.add('hidden');
-    }
-
-    if (SpeechRecognition) {
-      recognition = new SpeechRecognition();
-      recognition.lang = 'te-IN';
-      recognition.continuous = false;
-      recognition.interimResults = false;
-
-      recognition.onresult = function(event) {
-        const transcript = event.results[0][0].transcript;
-        const textarea = document.getElementById('noteText');
-        textarea.value = textarea.value ? textarea.value + ' ' + transcript : transcript;
-        document.getElementById('speechStatus').textContent = 'Added Telugu speech';
-      };
-
-      recognition.onerror = function() {
-        document.getElementById('speechStatus').textContent = 'Voice input unavailable';
-        stopTeluguSpeechUI();
-      };
-
-      recognition.onend = function() {
-        stopTeluguSpeechUI();
-      };
-    }
-
-    function stopTeluguSpeechUI() {
-      isListeningTelugu = false;
-      const btn = document.getElementById('teDictateBtn');
-      btn.classList.remove('recording');
-      btn.textContent = 'Telugu Voice to Text';
-    }
-
-    function toggleTeluguSpeech() {
-      if (!recognition) {
-        alert('This browser does not support Telugu speech-to-text. Use Record Audio instead.');
-        return;
+      function closeCard() {
+        card.classList.add('hidden');
+        savedSection.classList.add('hidden');
+        reopenBtn.classList.remove('hidden');
       }
-      const btn = document.getElementById('teDictateBtn');
-      const status = document.getElementById('speechStatus');
-      if (!isListeningTelugu) {
-        try {
-          recognition.start();
-          isListeningTelugu = true;
-          status.textContent = 'Speak in Telugu...';
-          btn.classList.add('recording');
-          btn.textContent = 'Listening... (Tap to Stop)';
-        } catch (err) {
+
+      function openCard() {
+        card.classList.remove('hidden');
+        savedSection.classList.remove('hidden');
+        reopenBtn.classList.add('hidden');
+      }
+
+      if (SpeechRecognition) {
+        recognition = new SpeechRecognition();
+        recognition.lang = 'te-IN';
+        recognition.continuous = false;
+        recognition.interimResults = false;
+
+        recognition.onresult = function(event) {
+          const transcript = event.results[0][0].transcript;
+          const textarea = document.getElementById('noteText');
+          textarea.value = textarea.value ? textarea.value + ' ' + transcript : transcript;
+          document.getElementById('speechStatus').textContent = 'Added Telugu speech';
+        };
+
+        recognition.onerror = function() {
+          document.getElementById('speechStatus').textContent = 'Voice input unavailable';
           stopTeluguSpeechUI();
+        };
+
+        recognition.onend = function() {
+          stopTeluguSpeechUI();
+        };
+      }
+
+      function stopTeluguSpeechUI() {
+        isListeningTelugu = false;
+        const btn = document.getElementById('teDictateBtn');
+        btn.classList.remove('recording');
+        btn.textContent = 'Telugu Voice to Text';
+      }
+
+      function toggleTeluguSpeech() {
+        if (!recognition) {
+          alert('This browser does not support Telugu speech-to-text. Use Record Audio instead.');
+          return;
         }
-      } else {
-        recognition.stop();
-        stopTeluguSpeechUI();
-        status.textContent = '';
-      }
-    }
-
-    function resetPosition() {
-      posX = 0;
-      posY = 0;
-      card.style.left = '0px';
-      card.style.top = '0px';
-    }
-
-    function startDrag(e) {
-      isDragging = true;
-      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-      dragStartX = clientX - posX;
-      dragStartY = clientY - posY;
-    }
-
-    function onDrag(e) {
-      if (!isDragging) return;
-      if (e.touches) e.preventDefault();
-      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-      posX = clientX - dragStartX;
-      posY = clientY - dragStartY;
-      card.style.left = posX + 'px';
-      card.style.top = posY + 'px';
-    }
-
-    function stopDrag() {
-      isDragging = false;
-    }
-
-    dragHeader.addEventListener('mousedown', startDrag);
-    window.addEventListener('mousemove', onDrag);
-    window.addEventListener('mouseup', stopDrag);
-    dragHeader.addEventListener('touchstart', startDrag, { passive: true });
-    window.addEventListener('touchmove', onDrag, { passive: false });
-    window.addEventListener('touchend', stopDrag);
-
-    function setColor(colorClass) {
-      card.classList.remove('color-yellow', 'color-green', 'color-blue', 'color-pink');
-      card.classList.add(colorClass);
-      currentColor = colorClass;
-    }
-
-    function switchMode(mode) {
-      currentMode = mode;
-      const textWrap = document.getElementById('textAreaWrapper');
-      const drawWrap = document.getElementById('drawAreaWrapper');
-      const btnText = document.getElementById('btnTextMode');
-      const btnDraw = document.getElementById('btnDrawMode');
-
-      if (mode === 'text') {
-        textWrap.classList.remove('hidden');
-        drawWrap.classList.add('hidden');
-        btnText.classList.add('active');
-        btnDraw.classList.remove('active');
-      } else {
-        textWrap.classList.add('hidden');
-        drawWrap.classList.remove('hidden');
-        btnDraw.classList.add('active');
-        btnText.classList.remove('active');
-        resizeCanvas();
-      }
-    }
-
-    const canvas = document.getElementById('drawCanvas');
-    const ctx = canvas.getContext('2d');
-    let drawing = false;
-    let hasDrawing = false;
-
-    function resizeCanvas() {
-      const rect = canvas.getBoundingClientRect();
-      if (rect.width > 0) {
-        const temp = canvas.toDataURL();
-        canvas.width = Math.floor(rect.width);
-        canvas.height = 160;
-        ctx.lineWidth = 2.5;
-        ctx.lineCap = 'round';
-        ctx.strokeStyle = '#111827';
-        if (hasDrawing) {
-          const img = new Image();
-          img.onload = function() { ctx.drawImage(img, 0, 0); };
-          img.src = temp;
+        const btn = document.getElementById('teDictateBtn');
+        const status = document.getElementById('speechStatus');
+        if (!isListeningTelugu) {
+          try {
+            recognition.start();
+            isListeningTelugu = true;
+            status.textContent = 'Speak in Telugu...';
+            btn.classList.add('recording');
+            btn.textContent = 'Listening... (Tap to Stop)';
+          } catch (err) {
+            stopTeluguSpeechUI();
+          }
+        } else {
+          recognition.stop();
+          stopTeluguSpeechUI();
+          status.textContent = '';
         }
       }
-    }
 
-    function getPos(e) {
-      const rect = canvas.getBoundingClientRect();
-      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-      return { x: clientX - rect.left, y: clientY - rect.top };
-    }
+      function resetPosition() {
+        posX = 0;
+        posY = 0;
+        card.style.left = '0px';
+        card.style.top = '0px';
+      }
 
-    function startDraw(e) {
-      drawing = true;
-      hasDrawing = true;
-      const pos = getPos(e);
-      ctx.beginPath();
-      ctx.moveTo(pos.x, pos.y);
-    }
+      function startDrag(e) {
+        if (e.target && e.target.closest('button')) return;
+        isDragging = true;
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        dragStartX = clientX - posX;
+        dragStartY = clientY - posY;
+      }
 
-    function moveDraw(e) {
-      if (!drawing) return;
-      e.preventDefault();
-      const pos = getPos(e);
-      ctx.lineTo(pos.x, pos.y);
-      ctx.stroke();
-    }
+      function onDrag(e) {
+        if (!isDragging) return;
+        if (e.touches) e.preventDefault();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        posX = clientX - dragStartX;
+        posY = clientY - dragStartY;
+        card.style.left = posX + 'px';
+        card.style.top = posY + 'px';
+      }
 
-    function endDraw() {
-      drawing = false;
-    }
+      function stopDrag() {
+        isDragging = false;
+      }
 
-    canvas.addEventListener('mousedown', startDraw);
-    canvas.addEventListener('mousemove', moveDraw);
-    window.addEventListener('mouseup', endDraw);
-    canvas.addEventListener('touchstart', startDraw, { passive: false });
-    canvas.addEventListener('touchmove', moveDraw, { passive: false });
-    canvas.addEventListener('touchend', endDraw);
+      topControls.addEventListener('mousedown', function(e) { e.stopPropagation(); });
+      topControls.addEventListener('touchstart', function(e) { e.stopPropagation(); }, { passive: true });
+      dragHeader.addEventListener('mousedown', startDrag);
+      window.addEventListener('mousemove', onDrag);
+      window.addEventListener('mouseup', stopDrag);
+      dragHeader.addEventListener('touchstart', startDrag, { passive: true });
+      window.addEventListener('touchmove', onDrag, { passive: false });
+      window.addEventListener('touchend', stopDrag);
 
-    function clearCurrent() {
-      if (currentMode === 'text') {
+      function setColor(colorClass) {
+        card.classList.remove('color-yellow', 'color-green', 'color-blue', 'color-pink');
+        card.classList.add(colorClass);
+        currentColor = colorClass;
+      }
+
+      function switchMode(mode) {
+        currentMode = mode;
+        const textWrap = document.getElementById('textAreaWrapper');
+        const drawWrap = document.getElementById('drawAreaWrapper');
+        const btnText = document.getElementById('btnTextMode');
+        const btnDraw = document.getElementById('btnDrawMode');
+
+        if (mode === 'text') {
+          textWrap.classList.remove('hidden');
+          drawWrap.classList.add('hidden');
+          btnText.classList.add('active');
+          btnDraw.classList.remove('active');
+        } else {
+          textWrap.classList.add('hidden');
+          drawWrap.classList.remove('hidden');
+          btnDraw.classList.add('active');
+          btnText.classList.remove('active');
+          resizeCanvas();
+        }
+      }
+
+      const canvas = document.getElementById('drawCanvas');
+      const ctx = canvas.getContext('2d');
+      let drawing = false;
+      let hasDrawing = false;
+
+      function resizeCanvas() {
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width > 0) {
+          const temp = hasDrawing ? canvas.toDataURL() : null;
+          canvas.width = Math.max(200, Math.floor(rect.width));
+          canvas.height = 160;
+          ctx.lineWidth = 2.5;
+          ctx.lineCap = 'round';
+          ctx.strokeStyle = '#111827';
+          if (temp) {
+            const img = new Image();
+            img.onload = function() { ctx.drawImage(img, 0, 0); };
+            img.src = temp;
+          }
+        }
+      }
+
+      function getPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        const scaleX = canvas.width / (rect.width || 1);
+        const scaleY = canvas.height / (rect.height || 1);
+        return {
+          x: (clientX - rect.left) * scaleX,
+          y: (clientY - rect.top) * scaleY
+        };
+      }
+
+      function startDraw(e) {
+        drawing = true;
+        hasDrawing = true;
+        const pos = getPos(e);
+        ctx.beginPath();
+        ctx.moveTo(pos.x, pos.y);
+      }
+
+      function moveDraw(e) {
+        if (!drawing) return;
+        e.preventDefault();
+        const pos = getPos(e);
+        ctx.lineTo(pos.x, pos.y);
+        ctx.stroke();
+      }
+
+      function endDraw() {
+        drawing = false;
+      }
+
+      canvas.addEventListener('mousedown', startDraw);
+      canvas.addEventListener('mousemove', moveDraw);
+      window.addEventListener('mouseup', endDraw);
+      canvas.addEventListener('touchstart', startDraw, { passive: false });
+      canvas.addEventListener('touchmove', moveDraw, { passive: false });
+      canvas.addEventListener('touchend', endDraw);
+
+      function clearCurrent() {
+        if (currentMode === 'text') {
+          document.getElementById('noteText').value = '';
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          hasDrawing = false;
+        }
+      }
+
+      async function toggleRecording() {
+        const btn = document.getElementById('recordBtn');
+        if (!isRecording) {
+          try {
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+              alert('Audio recording is not supported in this browser.');
+              return;
+            }
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            mediaRecorder = new MediaRecorder(stream);
+            audioChunks = [];
+
+            mediaRecorder.ondataavailable = function(e) {
+              if (e.data && e.data.size > 0) audioChunks.push(e.data);
+            };
+
+            mediaRecorder.onstop = function() {
+              const blob = new Blob(audioChunks, { type: 'audio/webm' });
+              const reader = new FileReader();
+              reader.onloadend = function() {
+                currentAudioDataUrl = reader.result;
+                document.getElementById('audioPlayer').src = currentAudioDataUrl;
+                document.getElementById('audioPreviewBox').classList.remove('hidden');
+              };
+              reader.readAsDataURL(blob);
+              stream.getTracks().forEach(function(t) { t.stop(); });
+            };
+
+            mediaRecorder.start();
+            isRecording = true;
+            btn.classList.add('recording');
+            btn.textContent = '⏹ Stop';
+          } catch (err) {
+            alert('Please allow microphone permission to record audio.');
+          }
+        } else {
+          if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+            mediaRecorder.stop();
+          }
+          isRecording = false;
+          btn.classList.remove('recording');
+          btn.textContent = '🎙️ Record Audio';
+        }
+      }
+
+      function deleteAudio() {
+        currentAudioDataUrl = null;
+        document.getElementById('audioPlayer').src = '';
+        document.getElementById('audioPreviewBox').classList.add('hidden');
+      }
+
+      function getNotes() {
+        try {
+          return JSON.parse(localStorage.getItem('clean_sticky_notes') || '[]');
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveNotesStorage(notes) {
+        try {
+          localStorage.setItem('clean_sticky_notes', JSON.stringify(notes));
+        } catch (e) {
+          alert('Storage limit reached. Try deleting older notes.');
+        }
+      }
+
+      function saveNote() {
+        const textVal = document.getElementById('noteText').value.trim();
+        const reminderVal = document.getElementById('reminderInput').value;
+        const drawingData = hasDrawing ? canvas.toDataURL() : null;
+
+        if (!textVal && !drawingData && !currentAudioDataUrl) {
+          alert('Please enter text, draw a note, or record audio.');
+          return;
+        }
+
+        const notes = getNotes();
+        notes.unshift({
+          id: Date.now(),
+          text: textVal,
+          drawing: drawingData,
+          audio: currentAudioDataUrl,
+          reminder: reminderVal,
+          color: currentColor
+        });
+
+        saveNotesStorage(notes);
+
         document.getElementById('noteText').value = '';
-      } else {
+        document.getElementById('reminderInput').value = '';
+        document.getElementById('speechStatus').textContent = '';
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         hasDrawing = false;
+        deleteAudio();
+        renderNotes();
       }
-    }
 
-    async function toggleRecording() {
-      const btn = document.getElementById('recordBtn');
-      if (!isRecording) {
-        try {
-          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-            alert('Audio recording is not supported in this browser/context.');
-            return;
-          }
-          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-          mediaRecorder = new MediaRecorder(stream);
-          audioChunks = [];
+      function deleteNote(id) {
+        const notes = getNotes().filter(function(n) { return n.id !== id; });
+        saveNotesStorage(notes);
+        renderNotes();
+      }
 
-          mediaRecorder.ondataavailable = function(e) {
-            if (e.data && e.data.size > 0) audioChunks.push(e.data);
-          };
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, function(m) {
+          return { '&': '&', '<': '<', '>': '>', '"': '"', "'": ''' }[m];
+        });
+      }
 
-          mediaRecorder.onstop = function() {
-            const blob = new Blob(audioChunks, { type: 'audio/webm' });
-            const reader = new FileReader();
-            reader.onloadend = function() {
-              currentAudioDataUrl = reader.result;
-              document.getElementById('audioPlayer').src = currentAudioDataUrl;
-              document.getElementById('audioPreviewBox').classList.remove('hidden');
-            };
-            reader.readAsDataURL(blob);
-            stream.getTracks().forEach(function(t) { t.stop(); });
-          };
+      function renderNotes() {
+        const list = document.getElementById('notesList');
+        const notes = getNotes();
+        document.getElementById('noteCount').textContent = notes.length;
 
-          mediaRecorder.start();
-          isRecording = true;
-          btn.classList.add('recording');
-          btn.textContent = '⏹ Stop';
-        } catch (err) {
-          alert('Please allow microphone permission to record audio.');
+        if (notes.length === 0) {
+          list.innerHTML = '<p style="text-align:center;font-size:12px;color:#9ca3af;padding:12px 0;">No saved notes yet.</p>';
+          return;
         }
-      } else {
-        if (mediaRecorder && mediaRecorder.state !== 'inactive') {
-          mediaRecorder.stop();
-        }
-        isRecording = false;
-        btn.classList.remove('recording');
-        btn.textContent = '🎙️ Record Audio';
-      }
-    }
 
-    function deleteAudio() {
-      currentAudioDataUrl = null;
-      document.getElementById('audioPlayer').src = '';
-      document.getElementById('audioPreviewBox').classList.add('hidden');
-    }
+        list.innerHTML = notes.map(function(n) {
+          const itemColor = n.color || 'color-yellow';
+          return (
+            '<div class="note-item ' + itemColor + '">' +
+              '<button type="button" class="del-note-btn" data-id="' + n.id + '">✕</button>' +
+              (n.text ? '<p class="note-text">' + escapeHtml(n.text) + '</p>' : '') +
+              (n.drawing ? '<img src="' + n.drawing + '" class="note-img" />' : '') +
+              (n.audio ? '<audio controls src="' + n.audio + '" class="note-audio"></audio>' : '') +
+              (n.reminder ? '<div class="note-reminder">⏰ ' + escapeHtml(n.reminder.replace('T', ' ')) + '</div>' : '') +
+            '</div>'
+          );
+        }).join('');
 
-    function getNotes() {
-      try {
-        return JSON.parse(localStorage.getItem('clean_sticky_notes') || '[]');
-      } catch (e) {
-        return [];
-      }
-    }
-
-    function saveNotesStorage(notes) {
-      try {
-        localStorage.setItem('clean_sticky_notes', JSON.stringify(notes));
-      } catch (e) {
-        alert('Storage limit reached. Try deleting older notes.');
-      }
-    }
-
-    function saveNote() {
-      const textVal = document.getElementById('noteText').value.trim();
-      const reminderVal = document.getElementById('reminderInput').value;
-      const drawingData = hasDrawing ? canvas.toDataURL() : null;
-
-      if (!textVal && !drawingData && !currentAudioDataUrl) {
-        alert('Please enter text, draw a note, or record audio.');
-        return;
+        list.querySelectorAll('.del-note-btn').forEach(function(btn) {
+          btn.addEventListener('click', function() {
+            deleteNote(Number(btn.getAttribute('data-id')));
+          });
+        });
       }
 
-      const notes = getNotes();
-      notes.unshift({
-        id: Date.now(),
-        text: textVal,
-        drawing: drawingData,
-        audio: currentAudioDataUrl,
-        reminder: reminderVal,
-        color: currentColor
-      });
+      reopenBtn.addEventListener('click', openCard);
+      document.getElementById('dotYellow').addEventListener('click', function() { setColor('color-yellow'); });
+      document.getElementById('dotGreen').addEventListener('click', function() { setColor('color-green'); });
+      document.getElementById('dotBlue').addEventListener('click', function() { setColor('color-blue'); });
+      document.getElementById('dotPink').addEventListener('click', function() { setColor('color-pink'); });
+      document.getElementById('resetPosBtn').addEventListener('click', resetPosition);
+      document.getElementById('closeCardBtn').addEventListener('click', closeCard);
+      document.getElementById('btnTextMode').addEventListener('click', function() { switchMode('text'); });
+      document.getElementById('btnDrawMode').addEventListener('click', function() { switchMode('draw'); });
+      document.getElementById('clearBtn').addEventListener('click', clearCurrent);
+      document.getElementById('teDictateBtn').addEventListener('click', toggleTeluguSpeech);
+      document.getElementById('recordBtn').addEventListener('click', toggleRecording);
+      document.getElementById('delAudioBtn').addEventListener('click', deleteAudio);
+      document.getElementById('saveNoteBtn').addEventListener('click', saveNote);
 
-      saveNotesStorage(notes);
-
-      document.getElementById('noteText').value = '';
-      document.getElementById('reminderInput').value = '';
-      document.getElementById('speechStatus').textContent = '';
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      hasDrawing = false;
-      deleteAudio();
+      openCard();
       renderNotes();
-    }
-
-    function deleteNote(id) {
-      const notes = getNotes().filter(function(n) { return n.id !== id; });
-      saveNotesStorage(notes);
-      renderNotes();
-    }
-
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, function(m) {
-        return { '&': '&', '<': '<', '>': '>', '"': '"', "'": ''' }[m];
-      });
-    }
-
-    function renderNotes() {
-      const list = document.getElementById('notesList');
-      const notes = getNotes();
-      document.getElementById('noteCount').textContent = notes.length;
-
-      if (notes.length === 0) {
-        list.innerHTML = '<p style="text-align:center;font-size:12px;color:#9ca3af;padding:12px 0;">No saved notes yet.</p>';
-        return;
-      }
-
-      list.innerHTML = notes.map(function(n) {
-        const itemColor = n.color || 'color-yellow';
-        return (
-          '<div class="note-item ' + itemColor + '">' +
-            '<button type="button" class="del-note-btn" onclick="deleteNote(' + n.id + ')">✕</button>' +
-            (n.text ? '<p class="note-text">' + escapeHtml(n.text) + '</p>' : '') +
-            (n.drawing ? '<img src="' + n.drawing + '" class="note-img" />' : '') +
-            (n.audio ? '<audio controls src="' + n.audio + '" class="note-audio"></audio>' : '') +
-            (n.reminder ? '<div class="note-reminder">⏰ ' + escapeHtml(n.reminder.replace('T', ' ')) + '</div>' : '') +
-          '</div>'
-        );
-      }).join('');
-    }
-
-    openCard();
-    renderNotes();
+    })();
   </script>
 </body>
 </html>
