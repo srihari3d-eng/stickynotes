@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="te">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -66,7 +66,6 @@
 
     <!-- Move Arrows (Left / Right / Up / Down) & Size Presets (S / M / L) -->
     <div class="mt-2.5 flex items-center justify-between gap-2 bg-white/60 rounded-xl px-2.5 py-1.5 border border-black/5">
-      <!-- Direction Buttons -->
       <div class="flex items-center gap-1" title="Move Note">
         <button onclick="moveBy(-25, 0)" class="w-7 h-7 rounded-lg bg-white hover:bg-gray-100 text-gray-800 text-xs font-bold shadow-sm border border-black/10" title="Move Left">
           <i class="fa-solid fa-arrow-left"></i>
@@ -82,7 +81,6 @@
         </button>
       </div>
 
-      <!-- Size Buttons -->
       <div class="flex items-center gap-1" title="Card Size">
         <span class="text-[10px] font-semibold text-gray-600 mr-0.5">Size:</span>
         <button onclick="setCardSize('small')" class="px-2 py-1 rounded-lg bg-white hover:bg-gray-100 text-[11px] font-bold text-gray-800 border border-black/10">S</button>
@@ -104,9 +102,16 @@
       </button>
     </div>
 
-    <!-- Text Input Area -->
+    <!-- Text Input Area (English typing + Telugu Voice-to-Text) -->
     <div id="textAreaWrapper" class="mt-3">
-      <textarea id="noteText" rows="5" placeholder="ఇక్కడ మీ నోట్ రాయండి..." class="w-full bg-white/70 rounded-xl p-3 text-sm text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-amber-500 resize-none"></textarea>
+      <textarea id="noteText" rows="5" lang="en" placeholder="Type note in English or use Telugu Voice..." class="w-full bg-white/70 rounded-xl p-3 text-sm text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-amber-500 resize-none"></textarea>
+      <div class="mt-1.5 flex items-center justify-between gap-2">
+        <button id="teDictateBtn" type="button" onclick="toggleTeluguSpeech()" class="py-1 px-2.5 rounded-lg text-xs font-semibold bg-amber-600 text-white flex items-center gap-1.5 shadow-sm hover:bg-amber-700">
+          <i id="teDictateIcon" class="fa-solid fa-language"></i>
+          <span id="teDictateLabel">Telugu Voice to Text</span>
+        </button>
+        <span id="speechStatus" class="text-[11px] text-gray-600"></span>
+      </div>
     </div>
 
     <!-- Drawing Canvas Area -->
@@ -121,9 +126,10 @@
         <input id="reminderInput" type="datetime-local" class="bg-transparent text-xs focus:outline-none w-full" />
       </div>
 
-      <button id="recordBtn" onclick="toggleRecording()" class="py-1.5 px-3 rounded-lg text-xs font-semibold bg-red-600 text-white flex items-center gap-1.5 shadow-sm hover:bg-red-700">
+      <!-- Audio Record Button (Records Telugu/English voice as audio note) -->
+      <button id="recordBtn" type="button" onclick="toggleRecording()" class="py-1.5 px-3 rounded-lg text-xs font-semibold bg-red-600 text-white flex items-center gap-1.5 shadow-sm hover:bg-red-700">
         <i id="recordIcon" class="fa-solid fa-microphone"></i>
-        <span id="recordLabel">Record</span>
+        <span id="recordLabel">Record Audio</span>
       </button>
     </div>
 
@@ -162,10 +168,75 @@
     let dragStartX = 0;
     let dragStartY = 0;
 
+    // Audio Recorder State
     let mediaRecorder = null;
     let audioChunks = [];
     let currentAudioDataUrl = null;
     let isRecording = false;
+
+    // Telugu Speech-to-Text State
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    let isListeningTelugu = false;
+
+    if (SpeechRecognition) {
+      recognition = new SpeechRecognition();
+      recognition.lang = 'te-IN';
+      recognition.continuous = false;
+      recognition.interimResults = false;
+
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        const textarea = document.getElementById('noteText');
+        const currentVal = textarea.value;
+        textarea.value = currentVal ? `${currentVal} ${transcript}` : transcript;
+        document.getElementById('speechStatus').textContent = 'Added Telugu speech';
+      };
+
+      recognition.onerror = () => {
+        document.getElementById('speechStatus').textContent = 'Voice input unavailable';
+        stopTeluguSpeechUI();
+      };
+
+      recognition.onend = () => {
+        stopTeluguSpeechUI();
+      };
+    }
+
+    function stopTeluguSpeechUI() {
+      isListeningTelugu = false;
+      const btn = document.getElementById('teDictateBtn');
+      const label = document.getElementById('teDictateLabel');
+      btn.className = 'py-1 px-2.5 rounded-lg text-xs font-semibold bg-amber-600 text-white flex items-center gap-1.5 shadow-sm hover:bg-amber-700';
+      label.textContent = 'Telugu Voice to Text';
+    }
+
+    function toggleTeluguSpeech() {
+      if (!recognition) {
+        alert('This browser does not support Telugu speech-to-text. Use Record Audio to save voice notes.');
+        return;
+      }
+
+      const btn = document.getElementById('teDictateBtn');
+      const label = document.getElementById('teDictateLabel');
+      const status = document.getElementById('speechStatus');
+
+      if (!isListeningTelugu) {
+        try {
+          recognition.start();
+          isListeningTelugu = true;
+          status.textContent = 'Speak in Telugu...';
+          btn.className = 'py-1 px-2.5 rounded-lg text-xs font-semibold bg-gray-900 text-white flex items-center gap-1.5 animate-pulse';
+          label.textContent = 'Listening...';
+        } catch (e) {
+          stopTeluguSpeechUI();
+        }
+      } else {
+        recognition.stop();
+        stopTeluguSpeechUI();
+        status.textContent = '';
+      }
+    }
 
     // Move by Left / Right / Up / Down
     function moveBy(dx, dy) {
@@ -367,13 +438,13 @@
           btn.className = 'py-1.5 px-3 rounded-lg text-xs font-semibold bg-gray-900 text-white flex items-center gap-1.5 animate-pulse';
           label.textContent = 'Stop';
         } catch (err) {
-          alert('మైక్రోఫోన్ అనుమతి (Microphone permission) ఇవ్వండి.');
+          alert('Please allow microphone permission to record audio.');
         }
       } else {
         mediaRecorder.stop();
         isRecording = false;
         btn.className = 'py-1.5 px-3 rounded-lg text-xs font-semibold bg-red-600 text-white flex items-center gap-1.5 shadow-sm hover:bg-red-700';
-        label.textContent = 'Record';
+        label.textContent = 'Record Audio';
       }
     }
 
@@ -394,7 +465,7 @@
       const drawingData = hasDrawing ? canvas.toDataURL() : null;
 
       if (!textVal && !drawingData && !currentAudioDataUrl) {
-        alert('దయచేసి టెక్స్ట్, డ్రాయింగ్ లేదా ఆడియో జత చేయండి.');
+        alert('Please enter text, draw a note, or record audio.');
         return;
       }
 
@@ -412,6 +483,7 @@
 
       document.getElementById('noteText').value = '';
       document.getElementById('reminderInput').value = '';
+      document.getElementById('speechStatus').textContent = '';
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       hasDrawing = false;
       deleteAudio();
@@ -430,7 +502,7 @@
       document.getElementById('noteCount').textContent = notes.length;
 
       if (notes.length === 0) {
-        list.innerHTML = '<p class="text-center text-xs text-gray-400 py-4">ఇంకా సేవ్ చేసిన నోట్స్ లేవు.</p>';
+        list.innerHTML = '<p class="text-center text-xs text-gray-400 py-4">No saved notes yet.</p>';
         return;
       }
 
