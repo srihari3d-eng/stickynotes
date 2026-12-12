@@ -6,20 +6,33 @@
   <title>Sticky Notes</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#fef08a" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <style>
+    * { box-sizing: border-box; }
     body {
-      font-family: 'Segoe UI', Roboto, sans-serif;
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
       background-color: #f3f4f6;
       margin: 0;
-      padding: 0;
+      padding: 14px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
       overflow-x: hidden;
-      overscroll-behavior: none;
     }
-    canvas {
-      touch-action: none;
+    .hidden { display: none !important; }
+
+    #reopenBtn {
+      margin-bottom: 12px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: #facc15;
+      color: #111827;
+      font-weight: 700;
+      font-size: 14px;
+      border: 1px solid #eab308;
+      cursor: pointer;
     }
+
     #noteCard {
       position: relative;
       left: 0px;
@@ -27,118 +40,383 @@
       width: 380px;
       max-width: 96vw;
       min-width: 260px;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+      border: 1px solid #fde047;
+      background-color: #fef08a;
+      transition: background-color 0.2s ease;
     }
+    .color-yellow { background-color: #fef08a !important; border-color: #fde047 !important; }
+    .color-green  { background-color: #bbf7d0 !important; border-color: #86efac !important; }
+    .color-blue   { background-color: #bfdbfe !important; border-color: #93c5fd !important; }
+    .color-pink   { background-color: #fbcfe8 !important; border-color: #f9a8d4 !important; }
+
     .drag-handle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.12);
       cursor: grab;
       touch-action: none;
+      user-select: none;
     }
-    .drag-handle:active {
-      cursor: grabbing;
+    .drag-handle:active { cursor: grabbing; }
+
+    .title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .grip-icon {
+      font-size: 14px;
+      color: #4b5563;
+      letter-spacing: -2px;
+    }
+    .author-sub {
+      display: block;
+      font-size: 9px;
+      color: #4b5563;
+      line-height: 1.1;
+    }
+    .app-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: #1f2937;
+      line-height: 1.2;
+    }
+
+    .top-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .color-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+      padding: 0;
+    }
+    .dot-yellow { background: #facc15; }
+    .dot-green  { background: #4ade80; }
+    .dot-blue   { background: #60a5fa; }
+    .dot-pink   { background: #f472b6; }
+
+    .reset-btn {
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.75);
+      border: 1px solid rgba(0, 0, 0, 0.15);
+      font-size: 11px;
+      font-weight: 700;
+      color: #374151;
+      cursor: pointer;
+    }
+    .close-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.12);
+      border: none;
+      color: #111827;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .close-btn:hover { background: #dc2626; color: #fff; }
+
+    .mode-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .mode-btn {
+      flex: 1;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.75);
+      color: #1f2937;
+    }
+    .mode-btn.active {
+      background: #1f2937;
+      color: #ffffff;
+    }
+    .clear-btn {
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      background: rgba(255, 255, 255, 0.75);
+      color: #dc2626;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    #textAreaWrapper { margin-top: 12px; }
+    #noteText {
+      width: 100%;
+      min-height: 115px;
+      border-radius: 12px;
+      border: 1px solid rgba(0, 0, 0, 0.15);
+      background: rgba(255, 255, 255, 0.8);
+      padding: 10px;
+      font-size: 14px;
+      color: #111827;
+      resize: vertical;
+      font-family: inherit;
+    }
+    .voice-row {
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .te-btn {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: none;
+      background: #d97706;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .speech-status {
+      font-size: 11px;
+      color: #374151;
+    }
+
+    #drawAreaWrapper { margin-top: 12px; }
+    #drawCanvas {
+      width: 100%;
+      height: 160px;
+      border-radius: 12px;
+      border: 1px solid rgba(0, 0, 0, 0.18);
+      background: rgba(255, 255, 255, 0.85);
+      touch-action: none;
+      cursor: crosshair;
+      display: block;
+    }
+
+    .bottom-controls {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .reminder-box {
+      flex: 1;
+      min-width: 165px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.75);
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 12px;
+    }
+    .reminder-box input {
+      border: none;
+      background: transparent;
+      font-size: 12px;
+      width: 100%;
+      color: #111827;
+    }
+    .record-btn {
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: none;
+      background: #dc2626;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .record-btn.recording {
+      background: #111827;
+    }
+
+    #audioPreviewBox {
+      margin-top: 8px;
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 8px;
+      padding: 6px 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    #audioPreviewBox audio {
+      height: 32px;
+      width: 100%;
+    }
+    .del-audio-btn {
+      border: none;
+      background: transparent;
+      color: #dc2626;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+
+    .save-btn {
+      margin-top: 12px;
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: none;
+      background: #111827;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .save-btn:hover { background: #000000; }
+
+    #savedSection {
+      width: 380px;
+      max-width: 96vw;
+      margin-top: 16px;
+    }
+    .saved-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: #6b7280;
+      margin-bottom: 8px;
+      padding: 0 4px;
+    }
+    .note-item {
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      position: relative;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    }
+    .del-note-btn {
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      border: none;
+      background: transparent;
+      color: #374151;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .note-text {
+      margin: 0;
+      padding-right: 20px;
+      font-size: 14px;
+      color: #111827;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .note-img {
+      margin-top: 8px;
+      max-width: 100%;
+      max-height: 150px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(0, 0, 0, 0.1);
+    }
+    .note-audio {
+      margin-top: 8px;
+      width: 100%;
+      height: 32px;
+    }
+    .note-reminder {
+      margin-top: 8px;
+      display: inline-block;
+      font-size: 11px;
+      background: rgba(255, 255, 255, 0.75);
+      padding: 2px 8px;
+      border-radius: 6px;
+      color: #374151;
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col items-center p-3 sm:p-5">
+<body>
 
-  <!-- Reopen Button when card is closed via X -->
-  <button id="reopenBtn" onclick="openCard()" class="hidden mb-3 py-2 px-4 rounded-xl bg-amber-400 hover:bg-amber-500 text-gray-900 font-bold text-sm shadow border border-amber-500 flex items-center gap-2">
-    <i class="fa-solid fa-note-sticky"></i>
-    <span>Open Sticky Note</span>
-  </button>
+  <button id="reopenBtn" class="hidden" onclick="openCard()">Open Sticky Note</button>
 
-  <!-- Main Sticky Note Card -->
-  <div id="noteCard" class="bg-yellow-200 rounded-2xl shadow-lg border border-yellow-300 p-4 transition-colors duration-200">
-    
-    <!-- Top Bar: Drag Handle + Title + Color Dots + Close (X) Button -->
-    <div id="dragHeader" class="drag-handle flex items-center justify-between gap-2 pb-2.5 border-b border-black/10 select-none">
-      <div class="flex items-center gap-2">
-        <i class="fa-solid fa-grip-vertical text-gray-600 text-sm" title="Drag to move"></i>
-        <i class="fa-solid fa-note-sticky text-amber-700 text-base"></i>
-        <div class="leading-tight">
-          <span class="block text-[9px] text-gray-600">శ్రీహరి డి</span>
-          <h1 class="font-bold text-gray-800 text-sm sm:text-base">Sticky Notes</h1>
+  <div id="noteCard" class="color-yellow">
+    <div id="dragHeader" class="drag-handle">
+      <div class="title-wrap">
+        <span class="grip-icon" title="Drag to move">⋮⋮</span>
+        <div>
+          <span class="author-sub">శ్రీహరి డి</span>
+          <h1 class="app-title">Sticky Notes</h1>
         </div>
       </div>
 
-      <!-- Color Picker + Reset Position + Close (X) -->
-      <div class="flex items-center gap-1.5" onmousedown="event.stopPropagation()" ontouchstart="event.stopPropagation()">
-        <button onclick="setColor('bg-yellow-200 border-yellow-300')" class="w-4 h-4 rounded-full bg-yellow-300 border border-black/20" title="Yellow"></button>
-        <button onclick="setColor('bg-green-200 border-green-300')" class="w-4 h-4 rounded-full bg-green-300 border border-black/20" title="Green"></button>
-        <button onclick="setColor('bg-blue-200 border-blue-300')" class="w-4 h-4 rounded-full bg-blue-300 border border-black/20" title="Blue"></button>
-        <button onclick="setColor('bg-pink-200 border-pink-300')" class="w-4 h-4 rounded-full bg-pink-300 border border-black/20" title="Pink"></button>
-        <button onclick="resetPosition()" class="ml-0.5 px-1.5 py-0.5 rounded bg-white/70 hover:bg-white text-[10px] font-semibold text-gray-700" title="Reset Position">
-          <i class="fa-solid fa-rotate-left"></i>
-        </button>
-        <button onclick="closeCard()" class="ml-0.5 w-6 h-6 rounded-full bg-black/10 hover:bg-red-600 hover:text-white text-gray-800 flex items-center justify-center text-xs font-bold transition" title="Close">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
+      <div class="top-controls" onmousedown="event.stopPropagation()" ontouchstart="event.stopPropagation()">
+        <button type="button" class="color-dot dot-yellow" onclick="setColor('color-yellow')" title="Yellow"></button>
+        <button type="button" class="color-dot dot-green" onclick="setColor('color-green')" title="Green"></button>
+        <button type="button" class="color-dot dot-blue" onclick="setColor('color-blue')" title="Blue"></button>
+        <button type="button" class="color-dot dot-pink" onclick="setColor('color-pink')" title="Pink"></button>
+        <button type="button" class="reset-btn" onclick="resetPosition()" title="Reset Position">↺</button>
+        <button type="button" class="close-btn" onclick="closeCard()" title="Close">✕</button>
       </div>
     </div>
 
-    <!-- Mode Switcher: Text vs Draw -->
-    <div class="flex items-center gap-2 mt-3">
-      <button id="btnTextMode" onclick="switchMode('text')" class="flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold bg-gray-800 text-white shadow-sm">
-        <i class="fa-solid fa-keyboard mr-1"></i> Text
-      </button>
-      <button id="btnDrawMode" onclick="switchMode('draw')" class="flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold bg-white/70 text-gray-800 hover:bg-white">
-        <i class="fa-solid fa-pen mr-1"></i> Draw
-      </button>
-      <button onclick="clearCurrent()" class="py-1.5 px-3 rounded-lg text-xs font-semibold bg-white/70 text-red-600 hover:bg-white" title="Clear">
-        <i class="fa-solid fa-eraser"></i>
-      </button>
+    <div class="mode-row">
+      <button type="button" id="btnTextMode" class="mode-btn active" onclick="switchMode('text')">Text</button>
+      <button type="button" id="btnDrawMode" class="mode-btn" onclick="switchMode('draw')">Draw</button>
+      <button type="button" class="clear-btn" onclick="clearCurrent()" title="Clear">Clear</button>
     </div>
 
-    <!-- Text Input Area (English typing + Telugu Voice-to-Text) -->
-    <div id="textAreaWrapper" class="mt-3">
-      <textarea id="noteText" rows="5" lang="en" placeholder="Type note in English or use Telugu Voice..." class="w-full bg-white/70 rounded-xl p-3 text-sm text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-amber-500 resize-none"></textarea>
-      <div class="mt-1.5 flex items-center justify-between gap-2">
-        <button id="teDictateBtn" type="button" onclick="toggleTeluguSpeech()" class="py-1 px-2.5 rounded-lg text-xs font-semibold bg-amber-600 text-white flex items-center gap-1.5 shadow-sm hover:bg-amber-700">
-          <i id="teDictateIcon" class="fa-solid fa-language"></i>
-          <span id="teDictateLabel">Telugu Voice to Text</span>
-        </button>
-        <span id="speechStatus" class="text-[11px] text-gray-600"></span>
+    <div id="textAreaWrapper">
+      <textarea id="noteText" lang="en" placeholder="Type note in English or use Telugu Voice..."></textarea>
+      <div class="voice-row">
+        <button type="button" id="teDictateBtn" class="te-btn" onclick="toggleTeluguSpeech()">Telugu Voice to Text</button>
+        <span id="speechStatus" class="speech-status"></span>
       </div>
     </div>
 
-    <!-- Drawing Canvas Area -->
-    <div id="drawAreaWrapper" class="mt-3 hidden">
-      <canvas id="drawCanvas" width="340" height="160" class="w-full h-40 bg-white/80 rounded-xl border border-black/10 cursor-crosshair"></canvas>
+    <div id="drawAreaWrapper" class="hidden">
+      <canvas id="drawCanvas" width="340" height="160"></canvas>
     </div>
 
-    <!-- Date Reminder & Audio Recorder Row -->
-    <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-1.5 bg-white/70 px-2.5 py-1.5 rounded-lg text-xs text-gray-800 flex-1 min-w-[165px]">
-        <i class="fa-regular fa-bell text-amber-700"></i>
-        <input id="reminderInput" type="datetime-local" class="bg-transparent text-xs focus:outline-none w-full" />
+    <div class="bottom-controls">
+      <div class="reminder-box">
+        <span>🔔</span>
+        <input id="reminderInput" type="datetime-local" />
       </div>
-
-      <!-- Audio Record Button (Records Telugu/English voice as audio note) -->
-      <button id="recordBtn" type="button" onclick="toggleRecording()" class="py-1.5 px-3 rounded-lg text-xs font-semibold bg-red-600 text-white flex items-center gap-1.5 shadow-sm hover:bg-red-700">
-        <i id="recordIcon" class="fa-solid fa-microphone"></i>
-        <span id="recordLabel">Record Audio</span>
-      </button>
+      <button type="button" id="recordBtn" class="record-btn" onclick="toggleRecording()">🎙️ Record Audio</button>
     </div>
 
-    <!-- Audio Playback Preview -->
-    <div id="audioPreviewBox" class="mt-2 hidden bg-white/80 p-2 rounded-lg flex items-center justify-between gap-2">
-      <audio id="audioPlayer" controls class="h-8 w-full"></audio>
-      <button onclick="deleteAudio()" class="text-red-600 text-xs px-2" title="Delete Audio">
-        <i class="fa-solid fa-trash"></i>
-      </button>
+    <div id="audioPreviewBox" class="hidden">
+      <audio id="audioPlayer" controls></audio>
+      <button type="button" class="del-audio-btn" onclick="deleteAudio()" title="Delete Audio">✕</button>
     </div>
 
-    <!-- Save Note Button -->
-    <button onclick="saveNote()" class="mt-3 w-full py-2.5 rounded-xl bg-gray-900 text-white font-semibold text-sm hover:bg-black transition shadow">
-      <i class="fa-solid fa-plus mr-1"></i> Save Sticky Note
-    </button>
+    <button type="button" class="save-btn" onclick="saveNote()">+ Save Sticky Note</button>
   </div>
 
-  <!-- Saved Sticky Notes List -->
-  <div id="savedSection" class="w-full max-w-md mt-4">
-    <div class="flex items-center justify-between mb-2 px-1">
-      <h2 class="text-xs font-bold uppercase tracking-wider text-gray-500">Saved Notes</h2>
-      <span id="noteCount" class="text-xs text-gray-500">0</span>
+  <div id="savedSection">
+    <div class="saved-header">
+      <span>SAVED NOTES</span>
+      <span id="noteCount">0</span>
     </div>
-    <div id="notesList" class="space-y-2.5"></div>
+    <div id="notesList"></div>
   </div>
 
   <script>
@@ -147,7 +425,7 @@
     const savedSection = document.getElementById('savedSection');
     const dragHeader = document.getElementById('dragHeader');
 
-    let currentColor = 'bg-yellow-200 border-yellow-300';
+    let currentColor = 'color-yellow';
     let currentMode = 'text';
     let posX = 0;
     let posY = 0;
@@ -155,13 +433,11 @@
     let dragStartX = 0;
     let dragStartY = 0;
 
-    // Audio Recorder State
     let mediaRecorder = null;
     let audioChunks = [];
     let currentAudioDataUrl = null;
     let isRecording = false;
 
-    // Telugu Speech-to-Text State
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     let recognition = null;
     let isListeningTelugu = false;
@@ -184,20 +460,19 @@
       recognition.continuous = false;
       recognition.interimResults = false;
 
-      recognition.onresult = (event) => {
+      recognition.onresult = function(event) {
         const transcript = event.results[0][0].transcript;
         const textarea = document.getElementById('noteText');
-        const currentVal = textarea.value;
-        textarea.value = currentVal ? `${currentVal} ${transcript}` : transcript;
+        textarea.value = textarea.value ? textarea.value + ' ' + transcript : transcript;
         document.getElementById('speechStatus').textContent = 'Added Telugu speech';
       };
 
-      recognition.onerror = () => {
+      recognition.onerror = function() {
         document.getElementById('speechStatus').textContent = 'Voice input unavailable';
         stopTeluguSpeechUI();
       };
 
-      recognition.onend = () => {
+      recognition.onend = function() {
         stopTeluguSpeechUI();
       };
     }
@@ -205,29 +480,25 @@
     function stopTeluguSpeechUI() {
       isListeningTelugu = false;
       const btn = document.getElementById('teDictateBtn');
-      const label = document.getElementById('teDictateLabel');
-      btn.className = 'py-1 px-2.5 rounded-lg text-xs font-semibold bg-amber-600 text-white flex items-center gap-1.5 shadow-sm hover:bg-amber-700';
-      label.textContent = 'Telugu Voice to Text';
+      btn.classList.remove('recording');
+      btn.textContent = 'Telugu Voice to Text';
     }
 
     function toggleTeluguSpeech() {
       if (!recognition) {
-        alert('This browser does not support Telugu speech-to-text. Use Record Audio to save voice notes.');
+        alert('This browser does not support Telugu speech-to-text. Use Record Audio instead.');
         return;
       }
-
       const btn = document.getElementById('teDictateBtn');
-      const label = document.getElementById('teDictateLabel');
       const status = document.getElementById('speechStatus');
-
       if (!isListeningTelugu) {
         try {
           recognition.start();
           isListeningTelugu = true;
           status.textContent = 'Speak in Telugu...';
-          btn.className = 'py-1 px-2.5 rounded-lg text-xs font-semibold bg-gray-900 text-white flex items-center gap-1.5 animate-pulse';
-          label.textContent = 'Listening...';
-        } catch (e) {
+          btn.classList.add('recording');
+          btn.textContent = 'Listening... (Tap to Stop)';
+        } catch (err) {
           stopTeluguSpeechUI();
         }
       } else {
@@ -244,7 +515,6 @@
       card.style.top = '0px';
     }
 
-    // Drag & Drop via Header (Mouse + Touch)
     function startDrag(e) {
       isDragging = true;
       const clientX = e.touches ? e.touches[0].clientX : e.clientX;
@@ -260,8 +530,8 @@
       const clientY = e.touches ? e.touches[0].clientY : e.clientY;
       posX = clientX - dragStartX;
       posY = clientY - dragStartY;
-      card.style.left = `${posX}px`;
-      card.style.top = `${posY}px`;
+      card.style.left = posX + 'px';
+      card.style.top = posY + 'px';
     }
 
     function stopDrag() {
@@ -271,22 +541,16 @@
     dragHeader.addEventListener('mousedown', startDrag);
     window.addEventListener('mousemove', onDrag);
     window.addEventListener('mouseup', stopDrag);
-
     dragHeader.addEventListener('touchstart', startDrag, { passive: true });
     window.addEventListener('touchmove', onDrag, { passive: false });
     window.addEventListener('touchend', stopDrag);
 
-    // Color Switcher
-    function setColor(colorClasses) {
-      const currentLeft = card.style.left || '0px';
-      const currentTop = card.style.top || '0px';
-      card.className = `${colorClasses} rounded-2xl shadow-lg border p-4 transition-colors duration-200`;
-      card.style.left = currentLeft;
-      card.style.top = currentTop;
-      currentColor = colorClasses;
+    function setColor(colorClass) {
+      card.classList.remove('color-yellow', 'color-green', 'color-blue', 'color-pink');
+      card.classList.add(colorClass);
+      currentColor = colorClass;
     }
 
-    // Mode Switcher
     function switchMode(mode) {
       currentMode = mode;
       const textWrap = document.getElementById('textAreaWrapper');
@@ -297,18 +561,17 @@
       if (mode === 'text') {
         textWrap.classList.remove('hidden');
         drawWrap.classList.add('hidden');
-        btnText.className = 'flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold bg-gray-800 text-white shadow-sm';
-        btnDraw.className = 'flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold bg-white/70 text-gray-800 hover:bg-white';
+        btnText.classList.add('active');
+        btnDraw.classList.remove('active');
       } else {
         textWrap.classList.add('hidden');
         drawWrap.classList.remove('hidden');
-        btnDraw.className = 'flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold bg-gray-800 text-white shadow-sm';
-        btnText.className = 'flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold bg-white/70 text-gray-800 hover:bg-white';
+        btnDraw.classList.add('active');
+        btnText.classList.remove('active');
         resizeCanvas();
       }
     }
 
-    // Canvas Drawing Logic
     const canvas = document.getElementById('drawCanvas');
     const ctx = canvas.getContext('2d');
     let drawing = false;
@@ -317,11 +580,17 @@
     function resizeCanvas() {
       const rect = canvas.getBoundingClientRect();
       if (rect.width > 0) {
-        canvas.width = rect.width;
-        canvas.height = rect.height;
+        const temp = canvas.toDataURL();
+        canvas.width = Math.floor(rect.width);
+        canvas.height = 160;
         ctx.lineWidth = 2.5;
         ctx.lineCap = 'round';
-        ctx.strokeStyle = '#1f2937';
+        ctx.strokeStyle = '#111827';
+        if (hasDrawing) {
+          const img = new Image();
+          img.onload = function() { ctx.drawImage(img, 0, 0); };
+          img.src = temp;
+        }
       }
     }
 
@@ -368,46 +637,48 @@
       }
     }
 
-    // Audio Recording Logic
     async function toggleRecording() {
       const btn = document.getElementById('recordBtn');
-      const label = document.getElementById('recordLabel');
-
       if (!isRecording) {
         try {
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            alert('Audio recording is not supported in this browser/context.');
+            return;
+          }
           const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
           mediaRecorder = new MediaRecorder(stream);
           audioChunks = [];
 
-          mediaRecorder.ondataavailable = e => {
-            if (e.data.size > 0) audioChunks.push(e.data);
+          mediaRecorder.ondataavailable = function(e) {
+            if (e.data && e.data.size > 0) audioChunks.push(e.data);
           };
 
-          mediaRecorder.onstop = () => {
+          mediaRecorder.onstop = function() {
             const blob = new Blob(audioChunks, { type: 'audio/webm' });
             const reader = new FileReader();
-            reader.onloadend = () => {
+            reader.onloadend = function() {
               currentAudioDataUrl = reader.result;
-              const player = document.getElementById('audioPlayer');
-              player.src = currentAudioDataUrl;
+              document.getElementById('audioPlayer').src = currentAudioDataUrl;
               document.getElementById('audioPreviewBox').classList.remove('hidden');
             };
             reader.readAsDataURL(blob);
-            stream.getTracks().forEach(t => t.stop());
+            stream.getTracks().forEach(function(t) { t.stop(); });
           };
 
           mediaRecorder.start();
           isRecording = true;
-          btn.className = 'py-1.5 px-3 rounded-lg text-xs font-semibold bg-gray-900 text-white flex items-center gap-1.5 animate-pulse';
-          label.textContent = 'Stop';
+          btn.classList.add('recording');
+          btn.textContent = '⏹ Stop';
         } catch (err) {
           alert('Please allow microphone permission to record audio.');
         }
       } else {
-        mediaRecorder.stop();
+        if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+          mediaRecorder.stop();
+        }
         isRecording = false;
-        btn.className = 'py-1.5 px-3 rounded-lg text-xs font-semibold bg-red-600 text-white flex items-center gap-1.5 shadow-sm hover:bg-red-700';
-        label.textContent = 'Record Audio';
+        btn.classList.remove('recording');
+        btn.textContent = '🎙️ Record Audio';
       }
     }
 
@@ -417,9 +688,20 @@
       document.getElementById('audioPreviewBox').classList.add('hidden');
     }
 
-    // Save & Render Notes
     function getNotes() {
-      return JSON.parse(localStorage.getItem('clean_sticky_notes') || '[]');
+      try {
+        return JSON.parse(localStorage.getItem('clean_sticky_notes') || '[]');
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveNotesStorage(notes) {
+      try {
+        localStorage.setItem('clean_sticky_notes', JSON.stringify(notes));
+      } catch (e) {
+        alert('Storage limit reached. Try deleting older notes.');
+      }
     }
 
     function saveNote() {
@@ -442,7 +724,7 @@
         color: currentColor
       });
 
-      localStorage.setItem('clean_sticky_notes', JSON.stringify(notes));
+      saveNotesStorage(notes);
 
       document.getElementById('noteText').value = '';
       document.getElementById('reminderInput').value = '';
@@ -454,9 +736,15 @@
     }
 
     function deleteNote(id) {
-      const notes = getNotes().filter(n => n.id !== id);
-      localStorage.setItem('clean_sticky_notes', JSON.stringify(notes));
+      const notes = getNotes().filter(function(n) { return n.id !== id; });
+      saveNotesStorage(notes);
       renderNotes();
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, function(m) {
+        return { '&': '&', '<': '<', '>': '>', '"': '"', "'": ''' }[m];
+      });
     }
 
     function renderNotes() {
@@ -465,28 +753,24 @@
       document.getElementById('noteCount').textContent = notes.length;
 
       if (notes.length === 0) {
-        list.innerHTML = '<p class="text-center text-xs text-gray-400 py-4">No saved notes yet.</p>';
+        list.innerHTML = '<p style="text-align:center;font-size:12px;color:#9ca3af;padding:12px 0;">No saved notes yet.</p>';
         return;
       }
 
-      list.innerHTML = notes.map(n => `
-        <div class="${n.color} rounded-xl p-3 shadow-sm border relative">
-          <button onclick="deleteNote(${n.id})" class="absolute top-2.5 right-2.5 text-gray-600 hover:text-red-600 text-xs">
-            <i class="fa-solid fa-xmark"></i>
-          </button>
-          ${n.text ? `<p class="text-sm text-gray-900 whitespace-pre-wrap pr-5">${escapeHtml(n.text)}</p>` : ''}
-          ${n.drawing ? `<img src="${n.drawing}" class="mt-2 rounded-lg bg-white/80 max-h-36 border border-black/10" />` : ''}
-          ${n.audio ? `<audio controls src="${n.audio}" class="mt-2 h-8 w-full"></audio>` : ''}
-          ${n.reminder ? `<div class="mt-2 inline-flex items-center gap-1 text-[11px] bg-white/70 px-2 py-0.5 rounded text-gray-700"><i class="fa-regular fa-clock"></i> ${n.reminder.replace('T', ' ')}</div>` : ''}
-        </div>
-      `).join('');
+      list.innerHTML = notes.map(function(n) {
+        const itemColor = n.color || 'color-yellow';
+        return (
+          '<div class="note-item ' + itemColor + '">' +
+            '<button type="button" class="del-note-btn" onclick="deleteNote(' + n.id + ')">✕</button>' +
+            (n.text ? '<p class="note-text">' + escapeHtml(n.text) + '</p>' : '') +
+            (n.drawing ? '<img src="' + n.drawing + '" class="note-img" />' : '') +
+            (n.audio ? '<audio controls src="' + n.audio + '" class="note-audio"></audio>' : '') +
+            (n.reminder ? '<div class="note-reminder">⏰ ' + escapeHtml(n.reminder.replace('T', ' ')) + '</div>' : '') +
+          '</div>'
+        );
+      }).join('');
     }
 
-    function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, m => ({ '&': '&', '<': '<', '>': '>', '"': '"', "'": ''' }[m]));
-    }
-
-    // Ensure card is always visible on open
     openCard();
     renderNotes();
   </script>
