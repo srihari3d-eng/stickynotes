@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" translate="no">
 <head>
   <meta charset="UTF-8" />
+  <meta name="google" content="notranslate" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Sticky Notes</title>
   <link rel="manifest" href="manifest.json" />
@@ -416,14 +417,14 @@
 
   <script>
     (function() {
-      var card = document.getElementById("noteCard");
-      var reopenBtn = document.getElementById("reopenBtn");
-      var savedSection = document.getElementById("savedSection");
-      var dragHeader = document.getElementById("dragHeader");
-      var topControls = document.getElementById("topControls");
+      var card = document.getElementById('noteCard');
+      var reopenBtn = document.getElementById('reopenBtn');
+      var savedSection = document.getElementById('savedSection');
+      var dragHeader = document.getElementById('dragHeader');
+      var topControls = document.getElementById('topControls');
 
-      var currentColor = "color-yellow";
-      var currentMode = "text";
+      var currentColor = 'color-yellow';
+      var currentMode = 'text';
       var posX = 0;
       var posY = 0;
       var isDragging = false;
@@ -440,32 +441,32 @@
       var isListeningTelugu = false;
 
       function closeCard() {
-        card.classList.add("hidden");
-        savedSection.classList.add("hidden");
-        reopenBtn.classList.remove("hidden");
+        card.classList.add('hidden');
+        savedSection.classList.add('hidden');
+        reopenBtn.classList.remove('hidden');
       }
 
       function openCard() {
-        card.classList.remove("hidden");
-        savedSection.classList.remove("hidden");
-        reopenBtn.classList.add("hidden");
+        card.classList.remove('hidden');
+        savedSection.classList.remove('hidden');
+        reopenBtn.classList.add('hidden');
       }
 
       if (SpeechRecognition) {
         recognition = new SpeechRecognition();
-        recognition.lang = "te-IN";
+        recognition.lang = 'te-IN';
         recognition.continuous = false;
         recognition.interimResults = false;
 
         recognition.onresult = function(event) {
           var transcript = event.results[0][0].transcript;
-          var textarea = document.getElementById("noteText");
-          textarea.value = textarea.value ? (textarea.value + " " + transcript) : transcript;
-          document.getElementById("speechStatus").textContent = "Added Telugu speech";
+          var textarea = document.getElementById('noteText');
+          textarea.value = textarea.value ? (textarea.value + ' ' + transcript) : transcript;
+          document.getElementById('speechStatus').textContent = 'Added Telugu speech';
         };
 
         recognition.onerror = function() {
-          document.getElementById("speechStatus").textContent = "Voice input unavailable";
+          document.getElementById('speechStatus').textContent = 'Voice input unavailable';
           stopTeluguSpeechUI();
         };
 
@@ -476,44 +477,44 @@
 
       function stopTeluguSpeechUI() {
         isListeningTelugu = false;
-        var btn = document.getElementById("teDictateBtn");
-        btn.classList.remove("recording");
-        btn.textContent = "Telugu Voice to Text";
+        var btn = document.getElementById('teDictateBtn');
+        btn.classList.remove('recording');
+        btn.textContent = 'Telugu Voice to Text';
       }
 
       function toggleTeluguSpeech() {
         if (!recognition) {
-          alert("This browser does not support Telugu speech-to-text. Use Record Audio instead.");
+          alert('This browser does not support Telugu speech-to-text. Use Record Audio instead.');
           return;
         }
-        var btn = document.getElementById("teDictateBtn");
-        var status = document.getElementById("speechStatus");
+        var btn = document.getElementById('teDictateBtn');
+        var status = document.getElementById('speechStatus');
         if (!isListeningTelugu) {
           try {
             recognition.start();
             isListeningTelugu = true;
-            status.textContent = "Speak in Telugu...";
-            btn.classList.add("recording");
-            btn.textContent = "Listening...";
+            status.textContent = 'Speak in Telugu...';
+            btn.classList.add('recording');
+            btn.textContent = 'Listening...';
           } catch (err) {
             stopTeluguSpeechUI();
           }
         } else {
           recognition.stop();
           stopTeluguSpeechUI();
-          status.textContent = "";
+          status.textContent = '';
         }
       }
 
       function resetPosition() {
         posX = 0;
         posY = 0;
-        card.style.left = "0px";
-        card.style.top = "0px";
+        card.style.left = '0px';
+        card.style.top = '0px';
       }
 
       function startDrag(e) {
-        if (e.target && e.target.closest("button")) return;
+        if (e.target && e.target.closest('button')) return;
         isDragging = true;
         var clientX = e.touches ? e.touches[0].clientX : e.clientX;
         var clientY = e.touches ? e.touches[0].clientY : e.clientY;
@@ -528,52 +529,52 @@
         var clientY = e.touches ? e.touches[0].clientY : e.clientY;
         posX = clientX - dragStartX;
         posY = clientY - dragStartY;
-        card.style.left = posX + "px";
-        card.style.top = posY + "px";
+        card.style.left = posX + 'px';
+        card.style.top = posY + 'px';
       }
 
       function stopDrag() {
         isDragging = false;
       }
 
-      topControls.addEventListener("mousedown", function(e) { e.stopPropagation(); });
-      topControls.addEventListener("touchstart", function(e) { e.stopPropagation(); }, { passive: true });
-      dragHeader.addEventListener("mousedown", startDrag);
-      window.addEventListener("mousemove", onDrag);
-      window.addEventListener("mouseup", stopDrag);
-      dragHeader.addEventListener("touchstart", startDrag, { passive: true });
-      window.addEventListener("touchmove", onDrag, { passive: false });
-      window.addEventListener("touchend", stopDrag);
+      topControls.addEventListener('mousedown', function(e) { e.stopPropagation(); });
+      topControls.addEventListener('touchstart', function(e) { e.stopPropagation(); }, { passive: true });
+      dragHeader.addEventListener('mousedown', startDrag);
+      window.addEventListener('mousemove', onDrag);
+      window.addEventListener('mouseup', stopDrag);
+      dragHeader.addEventListener('touchstart', startDrag, { passive: true });
+      window.addEventListener('touchmove', onDrag, { passive: false });
+      window.addEventListener('touchend', stopDrag);
 
       function setColor(colorClass) {
-        card.classList.remove("color-yellow", "color-green", "color-blue", "color-pink");
+        card.classList.remove('color-yellow', 'color-green', 'color-blue', 'color-pink');
         card.classList.add(colorClass);
         currentColor = colorClass;
       }
 
       function switchMode(mode) {
         currentMode = mode;
-        var textWrap = document.getElementById("textAreaWrapper");
-        var drawWrap = document.getElementById("drawAreaWrapper");
-        var btnText = document.getElementById("btnTextMode");
-        var btnDraw = document.getElementById("btnDrawMode");
+        var textWrap = document.getElementById('textAreaWrapper');
+        var drawWrap = document.getElementById('drawAreaWrapper');
+        var btnText = document.getElementById('btnTextMode');
+        var btnDraw = document.getElementById('btnDrawMode');
 
-        if (mode === "text") {
-          textWrap.classList.remove("hidden");
-          drawWrap.classList.add("hidden");
-          btnText.classList.add("active");
-          btnDraw.classList.remove("active");
+        if (mode === 'text') {
+          textWrap.classList.remove('hidden');
+          drawWrap.classList.add('hidden');
+          btnText.classList.add('active');
+          btnDraw.classList.remove('active');
         } else {
-          textWrap.classList.add("hidden");
-          drawWrap.classList.remove("hidden");
-          btnDraw.classList.add("active");
-          btnText.classList.remove("active");
+          textWrap.classList.add('hidden');
+          drawWrap.classList.remove('hidden');
+          btnDraw.classList.add('active');
+          btnText.classList.remove('active');
           resizeCanvas();
         }
       }
 
-      var canvas = document.getElementById("drawCanvas");
-      var ctx = canvas.getContext("2d");
+      var canvas = document.getElementById('drawCanvas');
+      var ctx = canvas.getContext('2d');
       var drawing = false;
       var hasDrawing = false;
 
@@ -584,8 +585,8 @@
           canvas.width = Math.max(200, Math.floor(rect.width));
           canvas.height = 160;
           ctx.lineWidth = 2.5;
-          ctx.lineCap = "round";
-          ctx.strokeStyle = "#111827";
+          ctx.lineCap = 'round';
+          ctx.strokeStyle = '#111827';
           if (temp) {
             var img = new Image();
             img.onload = function() { ctx.drawImage(img, 0, 0); };
@@ -626,16 +627,16 @@
         drawing = false;
       }
 
-      canvas.addEventListener("mousedown", startDraw);
-      canvas.addEventListener("mousemove", moveDraw);
-      window.addEventListener("mouseup", endDraw);
-      canvas.addEventListener("touchstart", startDraw, { passive: false });
-      canvas.addEventListener("touchmove", moveDraw, { passive: false });
-      canvas.addEventListener("touchend", endDraw);
+      canvas.addEventListener('mousedown', startDraw);
+      canvas.addEventListener('mousemove', moveDraw);
+      window.addEventListener('mouseup', endDraw);
+      canvas.addEventListener('touchstart', startDraw, { passive: false });
+      canvas.addEventListener('touchmove', moveDraw, { passive: false });
+      canvas.addEventListener('touchend', endDraw);
 
       function clearCurrent() {
-        if (currentMode === "text") {
-          document.getElementById("noteText").value = "";
+        if (currentMode === 'text') {
+          document.getElementById('noteText').value = '';
         } else {
           ctx.clearRect(0, 0, canvas.width, canvas.height);
           hasDrawing = false;
@@ -643,11 +644,11 @@
       }
 
       async function toggleRecording() {
-        var btn = document.getElementById("recordBtn");
+        var btn = document.getElementById('recordBtn');
         if (!isRecording) {
           try {
             if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-              alert("Audio recording is not supported in this browser.");
+              alert('Audio recording is not supported in this browser.');
               return;
             }
             var stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -659,12 +660,12 @@
             };
 
             mediaRecorder.onstop = function() {
-              var blob = new Blob(audioChunks, { type: "audio/webm" });
+              var blob = new Blob(audioChunks, { type: 'audio/webm' });
               var reader = new FileReader();
               reader.onloadend = function() {
                 currentAudioDataUrl = reader.result;
-                document.getElementById("audioPlayer").src = currentAudioDataUrl;
-                document.getElementById("audioPreviewBox").classList.remove("hidden");
+                document.getElementById('audioPlayer').src = currentAudioDataUrl;
+                document.getElementById('audioPreviewBox').classList.remove('hidden');
               };
               reader.readAsDataURL(blob);
               stream.getTracks().forEach(function(t) { t.stop(); });
@@ -672,30 +673,30 @@
 
             mediaRecorder.start();
             isRecording = true;
-            btn.classList.add("recording");
-            btn.textContent = "Stop";
+            btn.classList.add('recording');
+            btn.textContent = 'Stop';
           } catch (err) {
-            alert("Please allow microphone permission to record audio.");
+            alert('Please allow microphone permission to record audio.');
           }
         } else {
-          if (mediaRecorder && mediaRecorder.state !== "inactive") {
+          if (mediaRecorder && mediaRecorder.state !== 'inactive') {
             mediaRecorder.stop();
           }
           isRecording = false;
-          btn.classList.remove("recording");
-          btn.textContent = "Record Audio";
+          btn.classList.remove('recording');
+          btn.textContent = 'Record Audio';
         }
       }
 
       function deleteAudio() {
         currentAudioDataUrl = null;
-        document.getElementById("audioPlayer").src = "";
-        document.getElementById("audioPreviewBox").classList.add("hidden");
+        document.getElementById('audioPlayer').src = '';
+        document.getElementById('audioPreviewBox').classList.add('hidden');
       }
 
       function getNotes() {
         try {
-          return JSON.parse(localStorage.getItem("clean_sticky_notes") || "[]");
+          return JSON.parse(localStorage.getItem('clean_sticky_notes') || '[]');
         } catch (e) {
           return [];
         }
@@ -703,19 +704,19 @@
 
       function saveNotesStorage(notes) {
         try {
-          localStorage.setItem("clean_sticky_notes", JSON.stringify(notes));
+          localStorage.setItem('clean_sticky_notes', JSON.stringify(notes));
         } catch (e) {
-          alert("Storage limit reached. Try deleting older notes.");
+          alert('Storage limit reached. Try deleting older notes.');
         }
       }
 
       function saveNote() {
-        var textVal = document.getElementById("noteText").value.trim();
-        var reminderVal = document.getElementById("reminderInput").value;
+        var textVal = document.getElementById('noteText').value.trim();
+        var reminderVal = document.getElementById('reminderInput').value;
         var drawingData = hasDrawing ? canvas.toDataURL() : null;
 
         if (!textVal && !drawingData && !currentAudioDataUrl) {
-          alert("Please enter text, draw a note, or record audio.");
+          alert('Please enter text, draw a note, or record audio.');
           return;
         }
 
@@ -731,9 +732,9 @@
 
         saveNotesStorage(notes);
 
-        document.getElementById("noteText").value = "";
-        document.getElementById("reminderInput").value = "";
-        document.getElementById("speechStatus").textContent = "";
+        document.getElementById('noteText').value = '';
+        document.getElementById('reminderInput').value = '';
+        document.getElementById('speechStatus').textContent = '';
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         hasDrawing = false;
         deleteAudio();
@@ -748,67 +749,93 @@
 
       function escapeText(str) {
         var s = String(str);
-        s = s.split("&").join("&");
-        s = s.split("<").join("<");
-        s = s.split(">").join(">");
-        s = s.split('"').join(""");
+        s = s.split('&').join('&');
+        s = s.split('<').join('<');
+        s = s.split('>').join('>');
+        s = s.split('"').join('"');
         return s;
       }
 
       function renderNotes() {
-        var list = document.getElementById("notesList");
+        var list = document.getElementById('notesList');
         var notes = getNotes();
-        document.getElementById("noteCount").textContent = notes.length;
+        document.getElementById('noteCount').textContent = notes.length;
 
         if (notes.length === 0) {
-          list.innerHTML = "<p style=\"text-align:center;font-size:12px;color:#9ca3af;padding:12px 0;\">No saved notes yet.</p>";
+          list.innerHTML = '';
+          var emptyMsg = document.createElement('p');
+          emptyMsg.style.textAlign = 'center';
+          emptyMsg.style.fontSize = '12px';
+          emptyMsg.style.color = '#9ca3af';
+          emptyMsg.style.padding = '12px 0';
+          emptyMsg.textContent = 'No saved notes yet.';
+          list.appendChild(emptyMsg);
           return;
         }
 
-        var html = "";
+        list.innerHTML = '';
         for (var i = 0; i < notes.length; i++) {
-          var n = notes[i];
-          var itemColor = n.color || "color-yellow";
-          html += "<div class=\"note-item " + itemColor + "\">";
-          html += "<button type=\"button\" class=\"del-note-btn\" data-id=\"" + n.id + "\">X</button>";
-          if (n.text) {
-            html += "<p class=\"note-text\">" + escapeText(n.text) + "</p>";
-          }
-          if (n.drawing) {
-            html += "<img src=\"" + n.drawing + "\" class=\"note-img\" />";
-          }
-          if (n.audio) {
-            html += "<audio controls src=\"" + n.audio + "\" class=\"note-audio\"></audio>";
-          }
-          if (n.reminder) {
-            html += "<div class=\"note-reminder\">Reminder: " + escapeText(n.reminder.split("T").join(" ")) + "</div>";
-          }
-          html += "</div>";
-        }
-        list.innerHTML = html;
+          (function(n) {
+            var itemDiv = document.createElement('div');
+            itemDiv.className = 'note-item ' + (n.color || 'color-yellow');
 
-        var delBtns = list.querySelectorAll(".del-note-btn");
-        for (var j = 0; j < delBtns.length; j++) {
-          delBtns[j].addEventListener("click", function() {
-            deleteNote(Number(this.getAttribute("data-id")));
-          });
+            var delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'del-note-btn';
+            delBtn.textContent = 'X';
+            delBtn.addEventListener('click', function() {
+              deleteNote(n.id);
+            });
+            itemDiv.appendChild(delBtn);
+
+            if (n.text) {
+              var p = document.createElement('p');
+              p.className = 'note-text';
+              p.textContent = n.text;
+              itemDiv.appendChild(p);
+            }
+
+            if (n.drawing) {
+              var img = document.createElement('img');
+              img.src = n.drawing;
+              img.className = 'note-img';
+              itemDiv.appendChild(img);
+            }
+
+            if (n.audio) {
+              var audioEl = document.createElement('audio');
+              audioEl.controls = true;
+              audioEl.src = n.audio;
+              audioEl.className = 'note-audio';
+              itemDiv.appendChild(audioEl);
+            }
+
+            if (n.reminder) {
+              var remDiv = document.createElement('div');
+              remDiv.className = 'note-reminder';
+              remDiv.textContent = 'Reminder: ' + n.reminder.split('T').join(' ');
+              itemDiv.appendChild(remDiv);
+            }
+
+            list.appendChild(itemDiv);
+          })(notes[i]);
         }
       }
 
-      reopenBtn.addEventListener("click", openCard);
-      document.getElementById("dotYellow").addEventListener("click", function() { setColor("color-yellow"); });
-      document.getElementById("dotGreen").addEventListener("click", function() { setColor("color-green"); });
-      document.getElementById("dotBlue").addEventListener("click", function() { setColor("color-blue"); });
-      document.getElementById("dotPink").addEventListener("click", function() { setColor("color-pink"); });
-      document.getElementById("resetPosBtn").addEventListener("click", resetPosition);
-      document.getElementById("closeCardBtn").addEventListener("click", closeCard);
-      document.getElementById("btnTextMode").addEventListener("click", function() { switchMode("text"); });
-      document.getElementById("btnDrawMode").addEventListener("click", function() { switchMode("draw"); });
-      document.getElementById("clearBtn").addEventListener("click", clearCurrent);
-      document.getElementById("teDictateBtn").addEventListener("click", toggleTeluguSpeech);
-      document.getElementById("recordBtn").addEventListener("click", toggleRecording);
-      document.getElementById("delAudioBtn").addEventListener("click", deleteAudio);
-      document.getElementById("saveNoteBtn").addEventListener("click", saveNote);
+      reopenBtn.addEventListener('click', openCard);
+      document.getElementById('dotYellow').addEventListener('click', function() { setColor('color-yellow'); });
+      document.getElementById('dotGreen').addEventListener('click', function() { setColor('color-green'); });
+      document.getElementById('dotBlue').addEventListener('click', function() { setColor('color-blue'); });
+      document.getElementById('dotPink').addEventListener('click', function() { setColor('color-pink'); });
+      document.getElementById('resetPosBtn').addEventListener('click', resetPosition);
+      document.getElementById('closeCardBtn').addEventListener('click', closeCard);
+      document.getElementById('btnTextMode').addEventListener('click', function() { switchMode('text'); });
+      document.getElementById('btnDrawMode').addEventListener('click', function() { switchMode('draw'); });
+      document.getElementById('clearBtn').addEventListener('click', clearCurrent);
+      document.getElementById('teDictateBtn').addEventListener('click', toggleTeluguSpeech);
+      document.getElementById('recordBtn').addEventListener('click', toggleRecording);
+      document.getElementById('delAudioBtn').addEventListener('click', deleteAudio);
+      document.getElementById('saveNoteBtn').addEventListener('click', saveNote);
 
       openCard();
       renderNotes();
