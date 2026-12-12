@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Sticky Notes - Bharat</title>
+  <title>Sticky Notes</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#fef08a" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -48,18 +48,15 @@
   <!-- Main Sticky Note Card -->
   <div id="noteCard" class="bg-yellow-200 rounded-2xl shadow-lg border border-yellow-300 p-4 transition-colors duration-200">
     
-    <!-- Small Top Names Row -->
-    <div class="flex items-center justify-between text-[10px] text-gray-600 mb-1 px-0.5 select-none">
-      <span>శ్రీహరి</span>
-      <span>శ్రీహరి డి</span>
-    </div>
-
     <!-- Top Bar: Drag Handle + Title + Color Dots + Close (X) Button -->
     <div id="dragHeader" class="drag-handle flex items-center justify-between gap-2 pb-2.5 border-b border-black/10 select-none">
       <div class="flex items-center gap-2">
         <i class="fa-solid fa-grip-vertical text-gray-600 text-sm" title="Drag to move"></i>
         <i class="fa-solid fa-note-sticky text-amber-700 text-base"></i>
-        <h1 class="font-bold text-gray-800 text-sm sm:text-base">Sticky Notes - Bharat</h1>
+        <div class="leading-tight">
+          <span class="block text-[9px] text-gray-600">శ్రీహరి డి</span>
+          <h1 class="font-bold text-gray-800 text-sm sm:text-base">Sticky Notes</h1>
+        </div>
       </div>
 
       <!-- Color Picker + Reset Position + Close (X) -->
