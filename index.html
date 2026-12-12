@@ -27,8 +27,6 @@
       width: 380px;
       max-width: 96vw;
       min-width: 260px;
-      resize: both;
-      overflow: auto;
     }
     .drag-handle {
       cursor: grab;
@@ -41,51 +39,35 @@
 </head>
 <body class="min-h-screen flex flex-col items-center p-3 sm:p-5">
 
+  <!-- Reopen Button when card is closed via X -->
+  <button id="reopenBtn" onclick="openCard()" class="hidden mb-3 py-2 px-4 rounded-xl bg-amber-400 hover:bg-amber-500 text-gray-900 font-bold text-sm shadow border border-amber-500 flex items-center gap-2">
+    <i class="fa-solid fa-note-sticky"></i>
+    <span>Open Sticky Note</span>
+  </button>
+
   <!-- Main Sticky Note Card -->
   <div id="noteCard" class="bg-yellow-200 rounded-2xl shadow-lg border border-yellow-300 p-4 transition-colors duration-200">
     
-    <!-- Top Bar: Drag Handle + Title + Color Dots + Reset Position -->
+    <!-- Top Bar: Drag Handle + Title + Color Dots + Close (X) Button -->
     <div id="dragHeader" class="drag-handle flex items-center justify-between gap-2 pb-2.5 border-b border-black/10 select-none">
       <div class="flex items-center gap-2">
-        <i class="fa-solid fa-grip-lines text-gray-600 text-sm" title="Drag to move"></i>
+        <i class="fa-solid fa-grip-vertical text-gray-600 text-sm" title="Drag to move"></i>
         <i class="fa-solid fa-note-sticky text-amber-700 text-base"></i>
         <h1 class="font-bold text-gray-800 text-sm sm:text-base">Sticky Notes</h1>
       </div>
 
-      <!-- Color Picker + Reset Position -->
+      <!-- Color Picker + Reset Position + Close (X) -->
       <div class="flex items-center gap-1.5" onmousedown="event.stopPropagation()" ontouchstart="event.stopPropagation()">
         <button onclick="setColor('bg-yellow-200 border-yellow-300')" class="w-4 h-4 rounded-full bg-yellow-300 border border-black/20" title="Yellow"></button>
         <button onclick="setColor('bg-green-200 border-green-300')" class="w-4 h-4 rounded-full bg-green-300 border border-black/20" title="Green"></button>
         <button onclick="setColor('bg-blue-200 border-blue-300')" class="w-4 h-4 rounded-full bg-blue-300 border border-black/20" title="Blue"></button>
         <button onclick="setColor('bg-pink-200 border-pink-300')" class="w-4 h-4 rounded-full bg-pink-300 border border-black/20" title="Pink"></button>
-        <button onclick="resetPositionAndSize()" class="ml-1 px-1.5 py-0.5 rounded bg-white/70 hover:bg-white text-[10px] font-semibold text-gray-700" title="Reset Position & Size">
+        <button onclick="resetPosition()" class="ml-0.5 px-1.5 py-0.5 rounded bg-white/70 hover:bg-white text-[10px] font-semibold text-gray-700" title="Reset Position">
           <i class="fa-solid fa-rotate-left"></i>
         </button>
-      </div>
-    </div>
-
-    <!-- Move Arrows (Left / Right / Up / Down) & Size Presets (S / M / L) -->
-    <div class="mt-2.5 flex items-center justify-between gap-2 bg-white/60 rounded-xl px-2.5 py-1.5 border border-black/5">
-      <div class="flex items-center gap-1" title="Move Note">
-        <button onclick="moveBy(-25, 0)" class="w-7 h-7 rounded-lg bg-white hover:bg-gray-100 text-gray-800 text-xs font-bold shadow-sm border border-black/10" title="Move Left">
-          <i class="fa-solid fa-arrow-left"></i>
+        <button onclick="closeCard()" class="ml-0.5 w-6 h-6 rounded-full bg-black/10 hover:bg-red-600 hover:text-white text-gray-800 flex items-center justify-center text-xs font-bold transition" title="Close">
+          <i class="fa-solid fa-xmark"></i>
         </button>
-        <button onclick="moveBy(0, -25)" class="w-7 h-7 rounded-lg bg-white hover:bg-gray-100 text-gray-800 text-xs font-bold shadow-sm border border-black/10" title="Move Up">
-          <i class="fa-solid fa-arrow-up"></i>
-        </button>
-        <button onclick="moveBy(0, 25)" class="w-7 h-7 rounded-lg bg-white hover:bg-gray-100 text-gray-800 text-xs font-bold shadow-sm border border-black/10" title="Move Down">
-          <i class="fa-solid fa-arrow-down"></i>
-        </button>
-        <button onclick="moveBy(25, 0)" class="w-7 h-7 rounded-lg bg-white hover:bg-gray-100 text-gray-800 text-xs font-bold shadow-sm border border-black/10" title="Move Right">
-          <i class="fa-solid fa-arrow-right"></i>
-        </button>
-      </div>
-
-      <div class="flex items-center gap-1" title="Card Size">
-        <span class="text-[10px] font-semibold text-gray-600 mr-0.5">Size:</span>
-        <button onclick="setCardSize('small')" class="px-2 py-1 rounded-lg bg-white hover:bg-gray-100 text-[11px] font-bold text-gray-800 border border-black/10">S</button>
-        <button onclick="setCardSize('medium')" class="px-2 py-1 rounded-lg bg-white hover:bg-gray-100 text-[11px] font-bold text-gray-800 border border-black/10">M</button>
-        <button onclick="setCardSize('large')" class="px-2 py-1 rounded-lg bg-white hover:bg-gray-100 text-[11px] font-bold text-gray-800 border border-black/10">L</button>
       </div>
     </div>
 
@@ -148,7 +130,7 @@
   </div>
 
   <!-- Saved Sticky Notes List -->
-  <div class="w-full max-w-md mt-4">
+  <div id="savedSection" class="w-full max-w-md mt-4">
     <div class="flex items-center justify-between mb-2 px-1">
       <h2 class="text-xs font-bold uppercase tracking-wider text-gray-500">Saved Notes</h2>
       <span id="noteCount" class="text-xs text-gray-500">0</span>
@@ -158,6 +140,8 @@
 
   <script>
     const card = document.getElementById('noteCard');
+    const reopenBtn = document.getElementById('reopenBtn');
+    const savedSection = document.getElementById('savedSection');
     const dragHeader = document.getElementById('dragHeader');
 
     let currentColor = 'bg-yellow-200 border-yellow-300';
@@ -178,6 +162,18 @@
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     let recognition = null;
     let isListeningTelugu = false;
+
+    function closeCard() {
+      card.classList.add('hidden');
+      savedSection.classList.add('hidden');
+      reopenBtn.classList.remove('hidden');
+    }
+
+    function openCard() {
+      card.classList.remove('hidden');
+      savedSection.classList.remove('hidden');
+      reopenBtn.classList.add('hidden');
+    }
 
     if (SpeechRecognition) {
       recognition = new SpeechRecognition();
@@ -238,45 +234,11 @@
       }
     }
 
-    // Move by Left / Right / Up / Down
-    function moveBy(dx, dy) {
-      posX += dx;
-      posY += dy;
-      card.style.left = `${posX}px`;
-      card.style.top = `${posY}px`;
-    }
-
-    // Preset Sizes: Small / Medium / Large
-    function setCardSize(size) {
-      const textarea = document.getElementById('noteText');
-      const canvasEl = document.getElementById('drawCanvas');
-
-      if (size === 'small') {
-        card.style.width = '290px';
-        textarea.rows = 3;
-        canvasEl.classList.remove('h-40', 'h-56');
-        canvasEl.classList.add('h-28');
-      } else if (size === 'medium') {
-        card.style.width = '380px';
-        textarea.rows = 5;
-        canvasEl.classList.remove('h-28', 'h-56');
-        canvasEl.classList.add('h-40');
-      } else if (size === 'large') {
-        card.style.width = '520px';
-        textarea.rows = 8;
-        canvasEl.classList.remove('h-28', 'h-40');
-        canvasEl.classList.add('h-56');
-      }
-      if (currentMode === 'draw') resizeCanvas();
-    }
-
-    function resetPositionAndSize() {
+    function resetPosition() {
       posX = 0;
       posY = 0;
       card.style.left = '0px';
       card.style.top = '0px';
-      card.style.height = 'auto';
-      setCardSize('medium');
     }
 
     // Drag & Drop via Header (Mouse + Touch)
@@ -313,11 +275,9 @@
 
     // Color Switcher
     function setColor(colorClasses) {
-      const currentWidth = card.style.width || '380px';
       const currentLeft = card.style.left || '0px';
       const currentTop = card.style.top || '0px';
       card.className = `${colorClasses} rounded-2xl shadow-lg border p-4 transition-colors duration-200`;
-      card.style.width = currentWidth;
       card.style.left = currentLeft;
       card.style.top = currentTop;
       currentColor = colorClasses;
@@ -520,9 +480,11 @@
     }
 
     function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, m => ({ '&': '&', '<': '<', '>': '>', '"': '"', "'": ''' }[m]));
+      return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
 
+    // Ensure card is always visible on open
+    openCard();
     renderNotes();
   </script>
 </body>
