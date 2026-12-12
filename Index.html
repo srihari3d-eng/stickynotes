@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Floating Sticky Note - Mobile Tool</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Noto Sans Telugu -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Telugu:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            font-family: 'Inter', 'Noto Sans Telugu', sans-serif;
+            background-color: #090b10;
+            color: #ffffff;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        /* Allow text selection inside note inputs/textareas */
+        textarea, input {
+            user-select: text;
+        }
+
+        /* Custom subtle scrollbars */
+        .no-scrollbar::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
+        }
+        .no-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .no-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 9999px;
+        }
+
+        /* Canvas touch action prevention so drawing never scrolls the screen */
+        #draw-canvas {
+            touch-action: none;
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Slide animation for settings drawer */
+        @keyframes modalPop {
+            from { transform: scale(0.95); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: modalPop 0.2s ease-out forwards;
+        }
+
+        @keyframes toastFade {
+            from { transform: translate(-50%, 12px); opacity: 0; }
+            to { transform: translate(-50%, 0); opacity: 1; }
+        }
+        .animate-toast {
+            animation: toastFade 0.22s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen bg-[#090b10] p-0 sm:p-4">
+
+    <!-- Simulated Mobile Device Frame -->
+    <div id="phone-screen" class="relative w-full h-[100dvh] sm:h-[860px] sm:max-h-[92vh] sm:max-w-[410px] sm:rounded-[38px] sm:border-[6px] sm:border-[#242936] overflow-hidden shadow-2xl flex flex-col bg-gradient-to-br from-indigo-950 via-slate-900 to-amber-950">
+
+        <!-- ==================== SIMULATED ANDROID HOME SCREEN ==================== -->
+        <!-- Top Status Bar -->
+        <div class="relative z-10 flex items-center justify-between px-5 pt-3 pb-2 text-[11px] font-semibold text-white/90">
+            <span id="status-time">10:45 AM</span>
+            <div class="flex items-center gap-2">
+                <span id="bg-guard-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px]">
+                    <i class="fa-solid fa-shield-heart text-[9px]"></i> Active Guard
+                </span>
+                <i class="fa-solid fa-wifi"></i>
+                <i class="fa-solid fa-battery-three-quarters text-sm"></i>
+            </div>
+        </div>
+
+        <!-- Home Screen Info Banner -->
+        <div class="relative z-10 mx-4 mt-2 p-3.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15">
+            <div class="flex items-center justify-between gap-2">
+                <div>
+                    <p class="text-xs font-bold text-amber-300">ఫోన్ హోమ్ స్క్రీన్ (Home Screen)</p>
+                    <p class="text-[11px] text-white/85 mt-0.5 leading-snug">
+                        పక్కనున్న <strong>Sticky Note</strong> హెడర్ పట్టుకుని ఎక్కడికైనా డ్రాగ్ చేయండి. పెన్నుతో రాయండి లేదా తేదీతో నోట్ సేవ్ చేయండి.
+                    </p>
+                </div>
+                <button onclick="openSettingsModal()" class="shrink-0 px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-[11px] font-bold text-white flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-gear text-amber-300"></i> సెట్టింగ్స్
+                </button>
+            </div>
+        </div>
+
+        <!-- Simulated App Grid Icons on Home Screen -->
+        <div class="relative z-10 grid grid-cols-4 gap-4 px-5 pt-6">
+            <div onclick="showToast('ఫోన్ డయలర్ (Demo Home Icon)')" class="flex flex-col items-center gap-1.5 cursor-pointer group">
+                <div class="w-12 h-12 rounded-2xl bg-emerald-500/90 flex items-center justify-center shadow-lg group-active:scale-95 transition">
+                    <i class="fa-solid fa-phone text-white text-lg"></i>
+                </div>
+                <span class="text-[10px] text-white/85 font-medium">Phone</span>
+            </div>
+            <div onclick="showToast('మెసేజెస్ (Demo Home Icon)')" class="flex flex-col items-center gap-1.5 cursor-pointer group">
+                <div class="w-12 h-12 rounded-2xl bg-sky-500/90 flex items-center justify-center shadow-lg group-active:scale-95 transition">
+                    <i class="fa-solid fa-comment-sms text-white text-lg"></i>
+                </div>
+                <span class="text-[10px] text-white/85 font-medium">Messages</span>
+            </div>
+            <div onclick="showToast('కెమెరా (Demo Home Icon)')" class="flex flex-col items-center gap-1.5 cursor-pointer group">
+                <div class="w-12 h-12 rounded-2xl bg-rose-500/90 flex items-center justify-center shadow-lg group-active:scale-95 transition">
+                    <i class="fa-solid fa-camera text-white text-lg"></i>
+                </div>
+                <span class="text-[10px] text-white/85 font-medium">Camera</span>
+            </div>
+            <div onclick="openSettingsModal()" class="flex flex-col items-center gap-1.5 cursor-pointer group">
+                <div class="w-12 h-12 rounded-2xl bg-amber-500 flex items-center justify-center shadow-lg group-active:scale-95 transition">
+                    <i class="fa-solid fa-sliders text-slate-950 text-lg"></i>
+                </div>
+                <span class="text-[10px] text-amber-200 font-semibold">Note Setup</span>
+            </div>
+        </div>
+
+        <!-- Quick Re-open Pill if Sticky Widget was Closed/Dismissed -->
+        <div id="reopen-sticky-bar" class="hidden relative z-10 mt-auto mb-20 mx-auto">
+            <button onclick="restoreStickyWidget()" class="px-4 py-2.5 rounded-full bg-amber-400 text-slate-950 font-bold text-xs shadow-xl flex items-center gap-2 hover:bg-amber-300 transition">
+                <i class="fa-solid fa-note-sticky"></i> స్టికీ నోట్ ఓపెన్ చేయండి (Open Sticky)
+            </button>
+        </div>
+
+        <!-- Simulated Android Navigation Pill at Bottom -->
+        <div class="relative z-10 mt-auto pb-3 pt-2 flex justify-center pointer-events-none">
+            <div class="w-28 h-1 rounded-full bg-white/40"></div>
+        </div>
+
+        <!-- ==================== FLOATING STICKY NOTE WIDGET ==================== -->
+        <div id="sticky-widget" style="left: 24px; top: 235px; width: 320px;" class="absolute z-30 rounded-2xl bg-[#fef08a] text-slate-900 shadow-[0_18px_40px_rgba(0,0,0,0.55)] border border-amber-300/80 overflow-hidden flex flex-col transition-shadow">
+
+            <!-- Drag Handle Header -->
+            <div id="sticky-drag-handle" class="flex items-center justify-between px-3 py-2 bg-amber-300/90 border-b border-amber-400/60 cursor-move touch-none">
+                <div class="flex items-center gap-1.5 min-w-0">
+                    <i class="fa-solid fa-grip-lines text-amber-800/70 text-xs"></i>
+                    <span class="text-xs font-extrabold text-slate-900 truncate">Sticky Note</span>
+                    <span id="pin-status-label" class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-700 text-white">PINNED</span>
+                </div>
+
+                <!-- Header Controls: Pin, Minimize/Expand, Settings, Hide -->
+                <div class="flex items-center gap-1 shrink-0">
+                    <!-- Pin / Always-on-top Toggle -->
+                    <button id="btn-pin-toggle" onclick="togglePin()" title="Pin / Always-on-top" class="w-6 h-6 rounded-lg bg-emerald-700 text-white flex items-center justify-center text-[10px] hover:opacity-90 transition">
+                        <i class="fa-solid fa-thumbtack"></i>
+                    </button>
+                    <!-- Minimize / Expand -->
+                    <button id="btn-minimize-toggle" onclick="toggleMinimize()" title="Minimize / Expand" class="w-6 h-6 rounded-lg bg-amber-400/80 hover:bg-amber-400 text-slate-900 flex items-center justify-center text-[10px] font-bold transition">
+                        <i id="minimize-icon" class="fa-solid fa-minus"></i>
+                    </button>
+                    <!-- Settings Shortcut -->
+                    <button onclick="openSettingsModal()" title="Settings" class="w-6 h-6 rounded-lg bg-amber-400/80 hover:bg-amber-400 text-slate-900 flex items-center justify-center text-[10px] transition">
+                        <i class="fa-solid fa-gear"></i>
+                    </button>
+                    <!-- Hide to tray -->
+                    <button onclick="hideStickyWidget()" title="Hide" class="w-6 h-6 rounded-lg bg-amber-400/80 hover:bg-red-500 hover:text-white text-slate-900 flex items-center justify-center text-[10px] transition">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Sticky Note Body (Collapsible on Minimize) -->
+            <div id="sticky-body" class="flex flex-col">
+                <!-- Mode Tabs: Draw vs Text & Date -->
+                <div class="grid grid-cols-2 bg-amber-200/80 p-1 gap-1 border-b border-amber-300/70">
+                    <button id="tab-btn-draw" onclick="switchNoteTab('draw')" class="py-1.5 rounded-lg text-[11px] font-bold bg-slate-900 text-amber-300 shadow-sm flex items-center justify-center gap-1 transition">
+                        <i class="fa-solid fa-pen-nib"></i> Draw (రాయండి)
+                    </button>
+                    <button id="tab-btn-text" onclick="switchNoteTab('text')" class="py-1.5 rounded-lg text-[11px] font-bold text-slate-800 hover:bg-amber-300/60 flex items-center justify-center gap-1 transition">
+                        <i class="fa-solid fa-calendar-check"></i> Text & Date
+                    </button>
+                </div>
+
+                <!-- ==================== TAB 1: DRAW (HANDWRITING / PEN) ==================== -->
+                <div id="panel-draw" class="p-2.5 space-y-2">
+                    <!-- Pen Tools Bar -->
+                    <div class="flex items-center justify-between gap-1.5 bg-amber-100/90 px-2 py-1.5 rounded-xl border border-amber-300/70">
+                        <!-- Color Swatches -->
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="setPenColor('#0f172a', this)" class="pen-color-btn w-5 h-5 rounded-full bg-slate-900 ring-2 ring-amber-600 transition" title="Black"></button>
+                            <button onclick="setPenColor('#dc2626', this)" class="pen-color-btn w-5 h-5 rounded-full bg-red-600 transition" title="Red"></button>
+                            <button onclick="setPenColor('#2563eb', this)" class="pen-color-btn w-5 h-5 rounded-full bg-blue-600 transition" title="Blue"></button>
+                            <button onclick="setPenColor('#16a34a', this)" class="pen-color-btn w-5 h-5 rounded-full bg-green-600 transition" title="Green"></button>
+                        </div>
+
+                        <!-- Pen Width -->
+                        <div class="flex items-center gap-1">
+                            <span class="text-[10px] font-bold text-slate-700">Pen</span>
+                            <input type="range" id="pen-width" min="1" max="10" value="3" onchange="updatePenWidth(this.value)" class="w-12 accent-slate-900 cursor-pointer">
+                        </div>
+
+                        <!-- Eraser, Clear, Save -->
+                        <div class="flex items-center gap-1">
+                            <button id="btn-eraser" onclick="toggleEraser()" title="Eraser" class="w-6 h-6 rounded-lg bg-amber-200 hover:bg-amber-300 text-slate-900 flex items-center justify-center text-[11px] transition">
+                                <i class="fa-solid fa-eraser"></i>
+                            </button>
+                            <button onclick="clearCanvas()" title="Clear Canvas" class="w-6 h-6 rounded-lg bg-amber-200 hover:bg-red-200 text-slate-900 flex items-center justify-center text-[11px] transition">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                            <button onclick="saveDrawingNote()" title="Save Drawing" class="px-2 h-6 rounded-lg bg-slate-900 hover:bg-slate-800 text-amber-300 text-[10px] font-bold flex items-center gap-1 transition">
+                                <i class="fa-solid fa-floppy-disk"></i> Save
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Handwriting / Sketch Canvas -->
+                    <div class="w-full h-44 rounded-xl bg-[#fffbeb] border border-amber-300 overflow-hidden relative">
+                        <canvas id="draw-canvas"></canvas>
+                        <span class="pointer-events-none absolute bottom-1.5 right-2 text-[9px] font-semibold text-amber-900/45">
+                            చేత్తో/పెన్నుతో ఇక్కడ రాయండి
+                        </span>
+                    </div>
+
+                    <!-- Saved Drawings Strip -->
+                    <div id="saved-drawings-strip" class="space-y-1">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] font-bold text-slate-800">సేవ్ చేసిన చేతిరాతలు (<span id="drawings-count">0</span>)</span>
+                        </div>
+                        <div id="drawings-list" class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5">
+                            <p class="text-[10px] text-slate-600 italic">ఇంకా చేతిరాతలు సేవ్ చేయలేదు. Save నొక్కండి.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== TAB 2: TEXT & DATE ==================== -->
+                <div id="panel-text" class="hidden p-2.5 space-y-2">
+                    <!-- Note Textarea -->
+                    <textarea id="note-text-input" rows="3" placeholder="ఏదైనా రాయండి... (Write note, task, or reminder in Telugu/English)" class="w-full bg-[#fffbeb] text-slate-900 placeholder-slate-500 text-xs font-medium rounded-xl p-2.5 border border-amber-300 focus:outline-none focus:border-amber-600 resize-none"></textarea>
+
+                    <!-- Date Picker + Save Button -->
+                    <div class="flex items-center gap-2">
+                        <div class="flex-1 flex items-center gap-1.5 bg-[#fffbeb] px-2.5 py-1.5 rounded-xl border border-amber-300">
+                            <i class="fa-regular fa-calendar-days text-amber-700 text-xs"></i>
+                            <input type="date" id="note-date-input" class="w-full bg-transparent text-[11px] font-semibold text-slate-900 focus:outline-none">
+                        </div>
+                        <button onclick="addTextNote()" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-[11px] font-bold shrink-0 flex items-center gap-1 transition">
+                            <i class="fa-solid fa-plus"></i> Add
+                        </button>
+                    </div>
+
+                    <!-- Saved Notes with Dates List -->
+                    <div class="max-h-36 overflow-y-auto no-scrollbar space-y-1.5 pt-0.5" id="text-notes-list">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== SETTINGS MODAL (ANDROID OVERLAY & BATTERY GUIDE) ==================== -->
+        <div id="settings-modal" class="hidden absolute inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+            <div class="w-full max-w-sm max-h-[85%] bg-[#161922] text-white rounded-3xl border border-white/15 shadow-2xl flex flex-col overflow-hidden animate-pop">
+                <!-- Modal Header -->
+                <div class="flex items-center justify-between px-4 py-3.5 border-b border-white/10 bg-[#1c202c]">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-sliders text-amber-400 text-sm"></i>
+                        <h2 class="text-sm font-bold">యాప్ సెట్టింగ్స్ & పర్మిషన్లు</h2>
+                    </div>
+                    <button onclick="closeSettingsModal()" class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-xs">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <!-- Modal Content -->
+                <div class="p-4 overflow-y-auto no-scrollbar space-y-3.5 text-xs">
+                    <!-- Permission 1: Display over other apps -->
+                    <div class="p-3 rounded-2xl bg-white/5 border border-white/10 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-amber-300 flex items-center gap-1.5">
+                                <i class="fa-solid fa-layer-group"></i> Display over other apps
+                            </span>
+                            <button id="toggle-overlay-perm" onclick="toggleSimulatedPermission('overlay')" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500 text-slate-950 transition">
+                                ENABLED
+                            </button>
+                        </div>
+                        <p class="text-[11px] text-gray-300 leading-relaxed">
+                            <strong>ఎందుకు అవసరం:</strong> ఫోన్ హోమ్ స్క్రీన్ లేదా ఇతర యాప్‌ల పైన కూడా ఈ చిన్న స్టికీ నోట్ బాక్స్ కనిపించడానికి Android లో <em>"Display over other apps / Appear on top"</em> అనుమతి తప్పనిసరి.
+                        </p>
+                    </div>
+
+                    <!-- Permission 2: Battery Unrestricted -->
+                    <div class="p-3 rounded-2xl bg-white/5 border border-white/10 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-emerald-300 flex items-center gap-1.5">
+                                <i class="fa-solid fa-battery-full"></i> Battery: Unrestricted
+                            </span>
+                            <button id="toggle-battery-perm" onclick="toggleSimulatedPermission('battery')" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500 text-slate-950 transition">
+                                UNRESTRICTED
+                            </button>
+                        </div>
+                        <p class="text-[11px] text-gray-300 leading-relaxed">
+                            <strong>ఎందుకు అవసరం:</strong> యాప్ క్లోజ్ అవ్వకుండా ఉండటానికి Settings → Apps → Sticky Note → Battery లో <strong>Unrestricted</strong> ఎంచుకోవాలి మరియు <strong>Foreground Service</strong> రన్ అవ్వాలి (నోటిఫికేషన్ బార్‌లో యాక్టివ్ ఇండికేటర్ కనిపిస్తుంది).
+                        </p>
+                    </div>
+
+                    <!-- Helpful Note about Browser vs Native Android -->
+                    <div class="p-3 rounded-2xl bg-amber-500/10 border border-amber-400/30 text-[11px] text-amber-100 leading-relaxed">
+                        <i class="fa-solid fa-circle-info text-amber-400 mr-1"></i>
+                        ఇది వెబ్ ప్రివ్యూ కాబట్టి ఇక్కడ డ్రాగ్/డ్రా/సేవ్ అన్నీ పనిచేస్తాయి. నిజమైన ఫోన్‌లో ఇతర యాప్‌ల పైన క్లోజ్ అవ్వకుండా ఉండాలంటే Android Overlay + Foreground Service తో బిల్డ్ చేయాలి.
+                    </div>
+                </div>
+
+                <!-- Footer -->
+                <div class="p-3 border-t border-white/10 bg-[#1c202c]">
+                    <button onclick="closeSettingsModal()" class="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs transition">
+                        పూర్తి (Done)
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== TOAST NOTIFICATION ==================== -->
+        <div id="toast-box" class="hidden absolute bottom-7 left-1/2 -translate-x-1/2 z-50 px-3.5 py-2 rounded-full bg-slate-900 text-amber-300 border border-amber-400/40 text-[11px] font-bold shadow-2xl whitespace-nowrap animate-toast flex items-center gap-1.5">
+            <i class="fa-solid fa-circle-check text-emerald-400"></i>
+            <span id="toast-text"></span>
+        </div>
+
+    </div>
+
+    <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+    <script>
+        // --- 1. APPLICATION STATE ---
+        const appState = {
+            isPinned: true,
+            isMinimized: false,
+            activeTab: 'draw', // 'draw' | 'text'
+            penColor: '#0f172a',
+            penWidth: 3,
+            isEraser: false,
+            permissions: {
+                overlay: true,
+                battery: true
+            },
+            savedDrawings: [], // Array of dataURLs
+            savedVideos: [], // Array of { id, title, url, timeStr }
+            textNotes: [
+                {
+                    id: 1,
+                    text: 'కిరాణా సామాన్లు & పండ్లు తీసుకోవాలి',
+                    date: '2026-12-12',
+                    done: false
+                },
+                {
+                    id: 2,
+                    text: 'బ్యాంక్ / బిల్లు చెల్లింపు రిమైండర్',
+                    date: '2026-12-15',
+                    done: false
+                }
+            ]
+        };
+
+        // --- 2. INITIALIZATION ---
+        window.onload = function () {
+            updateClock();
+            setInterval(updateClock, 30000);
+
+            // Set default date input to today
+            const todayStr = new Date().toISOString().split('T')[0];
+            document.getElementById('note-date-input').value = todayStr;
+
+            initDraggableWidget();
+            initDrawingCanvas();
+            renderTextNotes();
+            renderSavedDrawings();
+            renderSavedVideos();
+        };
+
+        function updateClock() {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            document.getElementById('status-time').textContent = timeStr;
+        }
+
+        // --- 3. DRAGGABLE FLOATING WIDGET (MOUSE + TOUCH) ---
+        function initDraggableWidget() {
+            const widget = document.getElementById('sticky-widget');
+            const handle = document.getElementById('sticky-drag-handle');
+            const container = document.getElementById('phone-screen');
+
+            let isDragging = false;
+            let startX = 0;
+            let startY = 0;
+            let initialLeft = 0;
+            let initialTop = 0;
+
+            function onStart(clientX, clientY) {
+                isDragging = true;
+                startX = clientX;
+                startY = clientY;
+                initialLeft = widget.offsetLeft;
+                initialTop = widget.offsetTop;
+                widget.classList.add('shadow-[0_25px_50px_rgba(0,0,0,0.75)]');
+            }
+
+            function onMove(clientX, clientY) {
+                if (!isDragging) return;
+                const dx = clientX - startX;
+                const dy = clientY - startY;
+
+                const maxLeft = Math.max(8, container.clientWidth - widget.offsetWidth - 8);
+                const maxTop = Math.max(36, container.clientHeight - widget.offsetHeight - 16);
+
+                const nextLeft = Math.min(maxLeft, Math.max(8, initialLeft + dx));
+                const nextTop = Math.min(maxTop, Math.max(36, initialTop + dy));
+
+                widget.style.left = nextLeft + 'px';
+                widget.style.top = nextTop + 'px';
+            }
+
+            function onEnd() {
+                if (!isDragging) return;
+                isDragging = false;
+                widget.classList.remove('shadow-[0_25px_50px_rgba(0,0,0,0.75)]');
+            }
+
+            // Mouse events
+            handle.addEventListener('mousedown', (e) => {
+                if (e.target.closest('button')) return;
+                onStart(e.clientX, e.clientY);
+            });
+            window.addEventListener('mousemove', (e) => onMove(e.clientX, e.clientY));
+            window.addEventListener('mouseup', onEnd);
+
+            // Touch events
+            handle.addEventListener('touchstart', (e) => {
+                if (e.target.closest('button')) return;
+                const t = e.touches[0];
+                onStart(t.clientX, t.clientY);
+            }, { passive: true });
+            window.addEventListener('touchmove', (e) => {
+                if (!isDragging) return;
+                const t = e.touches[0];
+                onMove(t.clientX, t.clientY);
+            }, { passive: true });
+            window.addEventListener('touchend', onEnd);
+        }
+
+        // --- 4. PIN, MINIMIZE & VISIBILITY CONTROLS ---
+        function togglePin() {
+            appState.isPinned = !appState.isPinned;
+            const btn = document.getElementById('btn-pin-toggle');
+            const label = document.getElementById('pin-status-label');
+            const widget = document.getElementById('sticky-widget');
+
+            if (appState.isPinned) {
+                btn.className = 'w-6 h-6 rounded-lg bg-emerald-700 text-white flex items-center justify-center text-[10px] hover:opacity-90 transition';
+                label.textContent = 'PINNED';
+                label.className = 'text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-700 text-white';
+                widget.style.zIndex = '30';
+                showToast('Always-on-top Pin ఆన్ చేశారు');
+            } else {
+                btn.className = 'w-6 h-6 rounded-lg bg-amber-400/80 hover:bg-amber-400 text-slate-900 flex items-center justify-center text-[10px] transition';
+                label.textContent = 'UNPINNED';
+                label.className = 'text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-500/50 text-slate-900';
+                widget.style.zIndex = '20';
+                showToast('Pin ఆఫ్ చేశారు');
+            }
+        }
+
+        function toggleMinimize() {
+            appState.isMinimized = !appState.isMinimized;
+            const body = document.getElementById('sticky-body');
+            const icon = document.getElementById('minimize-icon');
+
+            if (appState.isMinimized) {
+                body.classList.add('hidden');
+                icon.className = 'fa-solid fa-plus';
+            } else {
+                body.classList.remove('hidden');
+                icon.className = 'fa-solid fa-minus';
+                if (appState.activeTab === 'draw') {
+                    setTimeout(resizeCanvasPreserveContent, 50);
+                }
+            }
+        }
+
+        function hideStickyWidget() {
+            document.getElementById('sticky-widget').classList.add('hidden');
+            document.getElementById('reopen-sticky-bar').classList.remove('hidden');
+            showToast('స్టికీ నోట్ దాచారు. మళ్ళీ ఓపెన్ చేయడానికి బటన్ నొక్కండి.');
+        }
+
+        function restoreStickyWidget() {
+            document.getElementById('sticky-widget').classList.remove('hidden');
+            document.getElementById('reopen-sticky-bar').classList.add('hidden');
+            if (appState.isMinimized) toggleMinimize();
+        }
+
+        // --- 5. NOTE TABS ('draw' vs 'text') ---
+        function switchNoteTab(tab) {
+            appState.activeTab = tab;
+            const btnDraw = document.getElementById('tab-btn-draw');
+            const btnText = document.getElementById('tab-btn-text');
+            const panelDraw = document.getElementById('panel-draw');
+            const panelText = document.getElementById('panel-text');
+
+            if (tab === 'draw') {
+                btnDraw.className = 'py-1.5 rounded-lg text-[11px] font-bold bg-slate-900 text-amber-300 shadow-sm flex items-center justify-center gap-1 transition';
+                btnText.className = 'py-1.5 rounded-lg text-[11px] font-bold text-slate-800 hover:bg-amber-300/60 flex items-center justify-center gap-1 transition';
+                panelDraw.classList.remove('hidden');
+                panelText.classList.add('hidden');
+                setTimeout(resizeCanvasPreserveContent, 30);
+            } else {
+                btnText.className = 'py-1.5 rounded-lg text-[11px] font-bold bg-slate-900 text-amber-300 shadow-sm flex items-center justify-center gap-1 transition';
+                btnDraw.className = 'py-1.5 rounded-lg text-[11px] font-bold text-slate-800 hover:bg-amber-300/60 flex items-center justify-center gap-1 transition';
+                panelText.classList.remove('hidden');
+                panelDraw.classList.add('hidden');
+            }
+        }
+
+        // --- 6. HANDWRITING / PEN CANVAS LOGIC ---
+        let canvas, ctx;
+        let drawing = false;
+        let lastX = 0;
+        let lastY = 0;
+
+        function initDrawingCanvas() {
+            canvas = document.getElementById('draw-canvas');
+            ctx = canvas.getContext('2d');
+            resizeCanvasPreserveContent();
+
+            window.addEventListener('resize', resizeCanvasPreserveContent);
+
+            function getCoords(e) {
+                const rect = canvas.getBoundingClientRect();
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                return {
+                    x: clientX - rect.left,
+                    y: clientY - rect.top
+                };
+            }
+
+            function startStroke(e) {
+                e.preventDefault();
+                drawing = true;
+                const pt = getCoords(e);
+                lastX = pt.x;
+                lastY = pt.y;
+                ctx.beginPath();
+                ctx.arc(lastX, lastY, (appState.isEraser ? appState.penWidth * 3 : appState.penWidth) / 2, 0, Math.PI * 2);
+                ctx.fillStyle = appState.isEraser ? '#fffbeb' : appState.penColor;
+                ctx.fill();
+            }
+
+            function moveStroke(e) {
+                if (!drawing) return;
+                e.preventDefault();
+                const pt = getCoords(e);
+                ctx.beginPath();
+                ctx.moveTo(lastX, lastY);
+                ctx.lineTo(pt.x, pt.y);
+                ctx.strokeStyle = appState.isEraser ? '#fffbeb' : appState.penColor;
+                ctx.lineWidth = appState.isEraser ? appState.penWidth * 3.2 : appState.penWidth;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                ctx.stroke();
+                lastX = pt.x;
+                lastY = pt.y;
+            }
+
+            function endStroke() {
+                drawing = false;
+            }
+
+            canvas.addEventListener('mousedown', startStroke);
+            canvas.addEventListener('mousemove', moveStroke);
+            window.addEventListener('mouseup', endStroke);
+
+            canvas.addEventListener('touchstart', startStroke, { passive: false });
+            canvas.addEventListener('touchmove', moveStroke, { passive: false });
+            window.addEventListener('touchend', endStroke);
+        }
+
+        function resizeCanvasPreserveContent() {
+            if (!canvas || !ctx) return;
+            const parent = canvas.parentElement;
+            if (!parent || parent.clientWidth === 0 || parent.clientHeight === 0) return;
+
+            // Save current drawing temporarily
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = canvas.width;
+            tempCanvas.height = canvas.height;
+            if (canvas.width > 0 && canvas.height > 0) {
+                tempCanvas.getContext('2d').drawImage(canvas, 0, 0);
+            }
+
+            canvas.width = parent.clientWidth;
+            canvas.height = parent.clientHeight;
+            ctx.fillStyle = '#fffbeb';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            if (tempCanvas.width > 0 && tempCanvas.height > 0) {
+                ctx.drawImage(tempCanvas, 0, 0, canvas.width, canvas.height);
+            }
+        }
+
+        function setPenColor(color, btnEl) {
+            appState.isEraser = false;
+            appState.penColor = color;
+            updateEraserButtonUI();
+
+            document.querySelectorAll('.pen-color-btn').forEach(b => b.classList.remove('ring-2', 'ring-amber-600'));
+            if (btnEl) btnEl.classList.add('ring-2', 'ring-amber-600');
+        }
+
+        function updatePenWidth(val) {
+            appState.penWidth = Number(val);
+        }
+
+        function toggleEraser() {
+            appState.isEraser = !appState.isEraser;
+            updateEraserButtonUI();
+            showToast(appState.isEraser ? 'Eraser ఆన్ అయింది' : 'Pen మోడ్ ఆన్ అయింది');
+        }
+
+        function updateEraserButtonUI() {
+            const btn = document.getElementById('btn-eraser');
+            if (appState.isEraser) {
+                btn.className = 'w-6 h-6 rounded-lg bg-slate-900 text-amber-300 flex items-center justify-center text-[11px] transition';
+            } else {
+                btn.className = 'w-6 h-6 rounded-lg bg-amber-200 hover:bg-amber-300 text-slate-900 flex items-center justify-center text-[11px] transition';
+            }
+        }
+
+        function clearCanvas() {
+            if (!canvas || !ctx) return;
+            ctx.fillStyle = '#fffbeb';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            showToast('కాన్వాస్ క్లియర్ అయింది');
+        }
+
+        function saveDrawingNote() {
+            if (!canvas) return;
+            const dataUrl = canvas.toDataURL('image/png');
+            appState.savedDrawings.unshift(dataUrl);
+            renderSavedDrawings();
+            showToast('చేతిరాత నోట్ సేవ్ అయింది!');
+        }
+
+        function renderSavedDrawings() {
+            document.getElementById('drawings-count').textContent = appState.savedDrawings.length;
+            const listEl = document.getElementById('drawings-list');
+            if (appState.savedDrawings.length === 0) {
+                listEl.innerHTML = `<p class="text-[10px] text-slate-600 italic">ఇంకా చేతిరాతలు సేవ్ చేయలేదు. Save నొక్కండి.</p>`;
+                return;
+            }
+            listEl.innerHTML = appState.savedDrawings.map((imgSrc, idx) => `
+                <div class="relative w-14 h-12 rounded-lg overflow-hidden border border-amber-400 bg-[#fffbeb] shrink-0 group">
+                    <img src="${imgSrc}" alt="Saved drawing ${idx + 1}" class="w-full h-full object-cover">
+                    <button onclick="deleteDrawing(${idx})" title="Delete" class="hidden group-hover:flex absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-red-600 text-white text-[8px] items-center justify-center">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function deleteDrawing(index) {
+            appState.savedDrawings.splice(index, 1);
+            renderSavedDrawings();
+            showToast('చేతిరాత తొలగించబడింది');
+        }
+
+        // --- 7. TEXT & DATE NOTES LOGIC ---
+        function addTextNote() {
+            const inputEl = document.getElementById('note-text-input');
+            const dateEl = document.getElementById('note-date-input');
+            const text = inputEl.value.trim();
+            const dateVal = dateEl.value || new Date().toISOString().split('T')[0];
+
+            if (!text) {
+                showToast('దయచేసి ఏదైనా నోట్ రాయండి!');
+                return;
+            }
+
+            appState.textNotes.unshift({
+                id: Date.now(),
+                text: text,
+                date: dateVal,
+                done: false
+            });
+
+            inputEl.value = '';
+            renderTextNotes();
+            showToast('తేదీతో నోట్ సేవ్ అయింది!');
+        }
+
+        function toggleTextNoteDone(id) {
+            const note = appState.textNotes.find(n => n.id === id);
+            if (!note) return;
+            note.done = !note.done;
+            renderTextNotes();
+        }
+
+        function deleteTextNote(id) {
+            appState.textNotes = appState.textNotes.filter(n => n.id !== id);
+            renderTextNotes();
+            showToast('నోట్ తొలగించబడింది');
+        }
+
+        function renderTextNotes() {
+            const container = document.getElementById('text-notes-list');
+            if (appState.textNotes.length === 0) {
+                container.innerHTML = `<p class="text-[10px] text-slate-600 text-center py-3">నోట్స్ ఏవీ లేవు. పైన రాసి Add నొక్కండి.</p>`;
+                return;
+            }
+
+            container.innerHTML = appState.textNotes.map(n => `
+                <div class="flex items-start justify-between gap-2 p-2 rounded-xl bg-[#fffbeb] border border-amber-300/80">
+                    <button onclick="toggleTextNoteDone(${n.id})" class="mt-0.5 w-4 h-4 rounded border ${n.done ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-slate-400 bg-white'} flex items-center justify-center text-[9px] shrink-0">
+                        ${n.done ? '<i class="fa-solid fa-check"></i>' : ''}
+                    </button>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-[11px] font-semibold text-slate-900 leading-snug ${n.done ? 'line-through opacity-50' : ''}">${escapeHtml(n.text)}</p>
+                        <span class="inline-flex items-center gap-1 mt-1 text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-200 text-amber-950">
+                            <i class="fa-regular fa-calendar"></i> ${n.date}
+                        </span>
+                    </div>
+                    <button onclick="deleteTextNote(${n.id})" class="text-slate-400 hover:text-red-600 text-xs px-1">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        // --- 7B. VIDEO / VOICE NOTE RECORDING (MEDIARECORDER + FALLBACK) ---
+        let mediaStream = null;
+        let mediaRecorder = null;
+        let recordedChunks = [];
+        let tempRecordedBlobUrl = null;
+        let recTimerInterval = null;
+        let recSeconds = 0;
+
+        function openVideoRecorderModal() {
+            document.getElementById('video-recorder-modal').classList.remove('hidden');
+            document.getElementById('recorded-playback-box').classList.add('hidden');
+            tempRecordedBlobUrl = null;
+            initCameraStream();
+        }
+
+        function closeVideoRecorderModal() {
+            if (mediaRecorder && mediaRecorder.state === 'recording') {
+                mediaRecorder.stop();
+            }
+            stopCameraStream();
+            stopRecTimer();
+            document.getElementById('video-recorder-modal').classList.add('hidden');
+        }
+
+        async function initCameraStream() {
+            const liveVideo = document.getElementById('camera-live-preview');
+            const fallbackBox = document.getElementById('camera-fallback-box');
+            const statusTitle = document.getElementById('camera-status-title');
+            const statusDesc = document.getElementById('camera-status-desc');
+            const startBtn = document.getElementById('btn-start-record');
+
+            stopCameraStream();
+            liveVideo.classList.add('hidden');
+            fallbackBox.classList.remove('hidden');
+            startBtn.disabled = true;
+
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+                statusTitle.textContent = 'ఈ బ్రౌజర్‌లో మీడియా రికార్డింగ్ సపోర్ట్ లేదు';
+                statusDesc.textContent = 'Chrome లేదా ఆధునిక Android బ్రౌజర్/యాప్ WebView లో ఓపెన్ చేసి కెమెరా & మైక్ పర్మిషన్ ఇవ్వండి.';
+                return;
+            }
+
+            try {
+                statusTitle.textContent = 'కెమెరా & మైక్రోఫోన్ అనుమతి అడుగుతోంది...';
+                statusDesc.textContent = 'ఎవరైనా చెప్పిన విషయాలు రికార్డ్ చేయడానికి Allow నొక్కండి.';
+
+                mediaStream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: 'environment' },
+                    audio: true
+                });
+
+                liveVideo.srcObject = mediaStream;
+                liveVideo.classList.remove('hidden');
+                fallbackBox.classList.add('hidden');
+                startBtn.disabled = false;
+                showToast('కెమెరా & మైక్ రెడీ అయ్యాయి');
+            } catch (err) {
+                console.warn('Camera/Mic access fallback:', err);
+                liveVideo.classList.add('hidden');
+                fallbackBox.classList.remove('hidden');
+                startBtn.disabled = true;
+
+                if (err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError')) {
+                    statusTitle.textContent = 'కెమెరా / మైక్ పర్మిషన్ బ్లాక్ అయింది';
+                    statusDesc.textContent = 'బ్రౌజర్ లేదా ఎంబెడెడ్ ప్రివ్యూలో కెమెరా/మైక్ బ్లాక్ అయి ఉండొచ్చు. బ్రౌజర్ Site Settings లో Camera & Microphone కి Allow ఇవ్వండి లేదా ఫోన్ యాప్‌లో పర్మిషన్ ఇవ్వండి.';
+                } else {
+                    statusTitle.textContent = 'కెమెరా / మైక్రోఫోన్ అందుబాటులో లేదు';
+                    statusDesc.textContent = 'ఈ డివైజ్ లేదా ప్రివ్యూ ఎన్విరాన్‌మెంట్‌లో కెమెరా/మైక్ కనెక్ట్ కాలేదు. నిజమైన ఫోన్‌లో యాప్ రన్ చేసినప్పుడు కెమెరా/మైక్ ద్వారా సులభంగా రికార్డ్ చేయవచ్చు.';
+                }
+            }
+        }
+
+        function stopCameraStream() {
+            if (mediaStream) {
+                mediaStream.getTracks().forEach(track => track.stop());
+                mediaStream = null;
+            }
+        }
+
+        function startVideoRecording() {
+            if (!mediaStream) {
+                showToast('ముందు కెమెరా/మైక్ పర్మిషన్ అవసరం');
+                return;
+            }
+
+            recordedChunks = [];
+            tempRecordedBlobUrl = null;
+            document.getElementById('recorded-playback-box').classList.add('hidden');
+
+            try {
+                const options = MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus')
+                    ? { mimeType: 'video/webm;codecs=vp8,opus' }
+                    : undefined;
+                mediaRecorder = options ? new MediaRecorder(mediaStream, options) : new MediaRecorder(mediaStream);
+
+                mediaRecorder.ondataavailable = (event) => {
+                    if (event.data && event.data.size > 0) {
+                        recordedChunks.push(event.data);
+                    }
+                };
+
+                mediaRecorder.onstop = () => {
+                    stopRecTimer();
+                    document.getElementById('btn-start-record').disabled = false;
+                    document.getElementById('btn-stop-record').disabled = true;
+
+                    if (recordedChunks.length > 0) {
+                        const blob = new Blob(recordedChunks, { type: mediaRecorder.mimeType || 'video/webm' });
+                        tempRecordedBlobUrl = URL.createObjectURL(blob);
+                        const clipPlayer = document.getElementById('recorded-clip-player');
+                        clipPlayer.src = tempRecordedBlobUrl;
+                        document.getElementById('recorded-playback-box').classList.remove('hidden');
+                        showToast('వీడియో రికార్డింగ్ పూర్తయింది! సేవ్ చేయండి.');
+                    }
+                };
+
+                mediaRecorder.start();
+                startRecTimer();
+                document.getElementById('btn-start-record').disabled = true;
+                document.getElementById('btn-stop-record').disabled = false;
+                showToast('రికార్డింగ్ ప్రారంభమైంది...');
+            } catch (err) {
+                console.error('MediaRecorder start error:', err);
+                showToast('రికార్డింగ్ మొదలుపెట్టడంలో సమస్య వచ్చింది');
+            }
+        }
+
+        function stopVideoRecording() {
+            if (mediaRecorder && mediaRecorder.state === 'recording') {
+                mediaRecorder.stop();
+            }
+        }
+
+        function startRecTimer() {
+            stopRecTimer();
+            recSeconds = 0;
+            const badge = document.getElementById('recording-timer-badge');
+            const timerText = document.getElementById('rec-timer-text');
+            timerText.textContent = '00:00';
+            badge.classList.remove('hidden');
+
+            recTimerInterval = setInterval(() => {
+                recSeconds++;
+                const mins = String(Math.floor(recSeconds / 60)).padStart(2, '0');
+                const secs = String(recSeconds % 60).padStart(2, '0');
+                timerText.textContent = `${mins}:${secs}`;
+            }, 1000);
+        }
+
+        function stopRecTimer() {
+            clearInterval(recTimerInterval);
+            recTimerInterval = null;
+            document.getElementById('recording-timer-badge').classList.add('hidden');
+        }
+
+        function saveRecordedVideoClip() {
+            if (!tempRecordedBlobUrl) {
+                showToast('సేవ్ చేయడానికి ముందు వీడియో రికార్డ్ చేయండి');
+                return;
+            }
+
+            const titleInput = document.getElementById('video-note-title');
+            const customTitle = titleInput.value.trim();
+            const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+            appState.savedVideos.unshift({
+                id: Date.now(),
+                title: customTitle || `Video Note (${nowTime})`,
+                url: tempRecordedBlobUrl,
+                timeStr: nowTime
+            });
+
+            titleInput.value = '';
+            tempRecordedBlobUrl = null;
+            renderSavedVideos();
+            closeVideoRecorderModal();
+            showToast('వీడియో నోట్ సేవ్ అయింది!');
+        }
+
+        function renderSavedVideos() {
+            document.getElementById('videos-count').textContent = appState.savedVideos.length;
+            const listEl = document.getElementById('videos-list');
+
+            if (appState.savedVideos.length === 0) {
+                listEl.innerHTML = `<p class="text-[10px] text-slate-600 italic">ఇంకా వీడియో నోట్స్ లేవు. పైన 'Rec' బటన్ నొక్కండి.</p>`;
+                return;
+            }
+
+            listEl.innerHTML = appState.savedVideos.map(v => `
+                <button onclick="openSavedVideoPlayer(${v.id})" class="shrink-0 flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-500/40 text-[10px] font-bold transition">
+                    <i class="fa-solid fa-play text-rose-400 text-[9px]"></i>
+                    <span class="max-w-[95px] truncate">${escapeHtml(v.title)}</span>
+                </button>
+            `).join('');
+        }
+
+        function openSavedVideoPlayer(id) {
+            const clip = appState.savedVideos.find(v => v.id === id);
+            if (!clip) return;
+
+            document.getElementById('player-modal-title').textContent = clip.title;
+            const videoEl = document.getElementById('modal-saved-video');
+            videoEl.src = clip.url;
+            videoEl.load();
+
+            const delBtn = document.getElementById('btn-delete-saved-video');
+            delBtn.onclick = () => deleteSavedVideo(clip.id);
+
+            document.getElementById('video-player-modal').classList.remove('hidden');
+        }
+
+        function closeVideoPlayerModal() {
+            const videoEl = document.getElementById('modal-saved-video');
+            videoEl.pause();
+            videoEl.removeAttribute('src');
+            document.getElementById('video-player-modal').classList.add('hidden');
+        }
+
+        function deleteSavedVideo(id) {
+            const clip = appState.savedVideos.find(v => v.id === id);
+            if (clip && clip.url) {
+                try { URL.revokeObjectURL(clip.url); } catch (e) {}
+            }
+            appState.savedVideos = appState.savedVideos.filter(v => v.id !== id);
+            renderSavedVideos();
+            closeVideoPlayerModal();
+            showToast('వీడియో నోట్ తొలగించబడింది');
+        }
+
+        // --- 8. SETTINGS MODAL & HELPERS ---
+        function openSettingsModal() {
+            document.getElementById('settings-modal').classList.remove('hidden');
+        }
+
+        function closeSettingsModal() {
+            document.getElementById('settings-modal').classList.add('hidden');
+        }
+
+        function toggleSimulatedPermission(type) {
+            if (type === 'overlay') {
+                appState.permissions.overlay = !appState.permissions.overlay;
+                const btn = document.getElementById('toggle-overlay-perm');
+                if (appState.permissions.overlay) {
+                    btn.textContent = 'ENABLED';
+                    btn.className = 'px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500 text-slate-950 transition';
+                    document.getElementById('sticky-widget').classList.remove('hidden');
+                    showToast('Display over other apps ఆన్ చేశారు');
+                } else {
+                    btn.textContent = 'OFF';
+                    btn.className = 'px-2.5 py-1 rounded-full text-[10px] font-bold bg-white/15 text-gray-300 transition';
+                    showToast('Overlay పర్మిషన్ ఆఫ్ చేశారు');
+                }
+            } else if (type === 'battery') {
+                appState.permissions.battery = !appState.permissions.battery;
+                const btn = document.getElementById('toggle-battery-perm');
+                const badge = document.getElementById('bg-guard-badge');
+                if (appState.permissions.battery) {
+                    btn.textContent = 'UNRESTRICTED';
+                    btn.className = 'px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500 text-slate-950 transition';
+                    badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px]';
+                    badge.innerHTML = '<i class="fa-solid fa-shield-heart text-[9px]"></i> Active Guard';
+                    showToast('Battery Unrestricted సెట్ చేశారు');
+                } else {
+                    btn.textContent = 'OPTIMIZED';
+                    btn.className = 'px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 transition';
+                    badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[10px]';
+                    badge.innerHTML = '<i class="fa-solid fa-triangle-exclamation text-[9px]"></i> Battery Saver';
+                    showToast('Battery Optimized మోడ్‌కు మార్చారు');
+                }
+            }
+        }
+
+        function escapeHtml(str) {
+            return str
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        let toastTimer;
+        function showToast(message) {
+            const box = document.getElementById('toast-box');
+            document.getElementById('toast-text').textContent = message;
+            box.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                box.classList.add('hidden');
+            }, 2400);
+        }
+    </script>
+</body>
+</html>
