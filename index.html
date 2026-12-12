@@ -9,7 +9,7 @@
   <style>
     * { box-sizing: border-box; }
     body {
-      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+      font-family: Arial, sans-serif;
       background-color: #f3f4f6;
       margin: 0;
       padding: 14px;
@@ -24,10 +24,10 @@
     #reopenBtn {
       margin-bottom: 12px;
       padding: 10px 16px;
-      border-radius: 12px;
+      border-radius: 10px;
       background: #facc15;
       color: #111827;
-      font-weight: 700;
+      font-weight: bold;
       font-size: 14px;
       border: 1px solid #eab308;
       cursor: pointer;
@@ -40,12 +40,11 @@
       width: 380px;
       max-width: 96vw;
       min-width: 260px;
-      border-radius: 16px;
-      padding: 16px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
       border: 1px solid #fde047;
       background-color: #fef08a;
-      transition: background-color 0.2s ease;
     }
     .color-yellow { background-color: #fef08a !important; border-color: #fde047 !important; }
     .color-green  { background-color: #bbf7d0 !important; border-color: #86efac !important; }
@@ -58,7 +57,7 @@
       justify-content: space-between;
       gap: 8px;
       padding-bottom: 10px;
-      border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.15);
       cursor: grab;
       touch-action: none;
       user-select: none;
@@ -72,8 +71,8 @@
     }
     .grip-icon {
       font-size: 14px;
-      color: #4b5563;
-      letter-spacing: -2px;
+      color: #374151;
+      font-weight: bold;
     }
     .author-sub {
       display: block;
@@ -84,8 +83,8 @@
     .app-title {
       margin: 0;
       font-size: 16px;
-      font-weight: 700;
-      color: #1f2937;
+      font-weight: bold;
+      color: #111827;
       line-height: 1.2;
     }
 
@@ -98,7 +97,7 @@
       width: 18px;
       height: 18px;
       border-radius: 50%;
-      border: 1px solid rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(0, 0, 0, 0.3);
       cursor: pointer;
       padding: 0;
     }
@@ -110,28 +109,25 @@
     .reset-btn {
       padding: 3px 7px;
       border-radius: 6px;
-      background: rgba(255, 255, 255, 0.75);
-      border: 1px solid rgba(0, 0, 0, 0.15);
+      background: #ffffff;
+      border: 1px solid rgba(0, 0, 0, 0.2);
       font-size: 11px;
-      font-weight: 700;
-      color: #374151;
+      font-weight: bold;
+      color: #111827;
       cursor: pointer;
     }
     .close-btn {
       width: 24px;
       height: 24px;
       border-radius: 50%;
-      background: rgba(0, 0, 0, 0.12);
+      background: rgba(0, 0, 0, 0.15);
       border: none;
       color: #111827;
       font-size: 13px;
-      font-weight: 700;
+      font-weight: bold;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
     }
-    .close-btn:hover { background: #dc2626; color: #fff; }
+    .close-btn:hover { background: #dc2626; color: #ffffff; }
 
     .mode-row {
       display: flex;
@@ -142,40 +138,40 @@
       flex: 1;
       padding: 7px 10px;
       border-radius: 8px;
-      border: 1px solid rgba(0, 0, 0, 0.12);
+      border: 1px solid rgba(0, 0, 0, 0.2);
       font-size: 12px;
-      font-weight: 600;
+      font-weight: bold;
       cursor: pointer;
-      background: rgba(255, 255, 255, 0.75);
-      color: #1f2937;
+      background: #ffffff;
+      color: #111827;
     }
     .mode-btn.active {
-      background: #1f2937;
+      background: #111827;
       color: #ffffff;
     }
     .clear-btn {
       padding: 7px 12px;
       border-radius: 8px;
-      border: 1px solid rgba(0, 0, 0, 0.12);
-      background: rgba(255, 255, 255, 0.75);
+      border: 1px solid rgba(0, 0, 0, 0.2);
+      background: #ffffff;
       color: #dc2626;
       font-size: 12px;
-      font-weight: 700;
+      font-weight: bold;
       cursor: pointer;
     }
 
     #textAreaWrapper { margin-top: 12px; }
     #noteText {
       width: 100%;
-      min-height: 115px;
-      border-radius: 12px;
-      border: 1px solid rgba(0, 0, 0, 0.15);
-      background: rgba(255, 255, 255, 0.8);
+      min-height: 110px;
+      border-radius: 10px;
+      border: 1px solid rgba(0, 0, 0, 0.2);
+      background: #ffffff;
       padding: 10px;
       font-size: 14px;
       color: #111827;
       resize: vertical;
-      font-family: inherit;
+      font-family: Arial, sans-serif;
     }
     .voice-row {
       margin-top: 6px;
@@ -191,7 +187,7 @@
       background: #d97706;
       color: #ffffff;
       font-size: 12px;
-      font-weight: 600;
+      font-weight: bold;
       cursor: pointer;
     }
     .te-btn.recording, .record-btn.recording {
@@ -206,9 +202,9 @@
     #drawCanvas {
       width: 100%;
       height: 160px;
-      border-radius: 12px;
-      border: 1px solid rgba(0, 0, 0, 0.18);
-      background: rgba(255, 255, 255, 0.85);
+      border-radius: 10px;
+      border: 1px solid rgba(0, 0, 0, 0.25);
+      background: #ffffff;
       touch-action: none;
       cursor: crosshair;
       display: block;
@@ -228,8 +224,8 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      background: rgba(255, 255, 255, 0.75);
-      border: 1px solid rgba(0, 0, 0, 0.12);
+      background: #ffffff;
+      border: 1px solid rgba(0, 0, 0, 0.2);
       border-radius: 8px;
       padding: 6px 8px;
       font-size: 12px;
@@ -248,13 +244,13 @@
       background: #dc2626;
       color: #ffffff;
       font-size: 12px;
-      font-weight: 600;
+      font-weight: bold;
       cursor: pointer;
     }
 
     #audioPreviewBox {
       margin-top: 8px;
-      background: rgba(255, 255, 255, 0.85);
+      background: #ffffff;
       border-radius: 8px;
       padding: 6px 8px;
       display: flex;
@@ -269,7 +265,7 @@
       border: none;
       background: transparent;
       color: #dc2626;
-      font-weight: 700;
+      font-weight: bold;
       cursor: pointer;
       padding: 4px 6px;
     }
@@ -278,15 +274,14 @@
       margin-top: 12px;
       width: 100%;
       padding: 10px 14px;
-      border-radius: 12px;
+      border-radius: 10px;
       border: none;
       background: #111827;
       color: #ffffff;
       font-size: 14px;
-      font-weight: 700;
+      font-weight: bold;
       cursor: pointer;
     }
-    .save-btn:hover { background: #000000; }
 
     #savedSection {
       width: 380px;
@@ -297,16 +292,16 @@
       display: flex;
       justify-content: space-between;
       font-size: 12px;
-      font-weight: 700;
+      font-weight: bold;
       color: #6b7280;
       margin-bottom: 8px;
       padding: 0 4px;
     }
     .note-item {
-      border-radius: 12px;
+      border-radius: 10px;
       padding: 12px;
       margin-bottom: 10px;
-      border: 1px solid rgba(0, 0, 0, 0.12);
+      border: 1px solid rgba(0, 0, 0, 0.15);
       position: relative;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
     }
@@ -316,9 +311,9 @@
       right: 10px;
       border: none;
       background: transparent;
-      color: #374151;
+      color: #111827;
       font-size: 14px;
-      font-weight: 700;
+      font-weight: bold;
       cursor: pointer;
     }
     .note-text {
@@ -334,8 +329,8 @@
       max-width: 100%;
       max-height: 150px;
       border-radius: 8px;
-      background: rgba(255, 255, 255, 0.85);
-      border: 1px solid rgba(0, 0, 0, 0.1);
+      background: #ffffff;
+      border: 1px solid rgba(0, 0, 0, 0.15);
     }
     .note-audio {
       margin-top: 8px;
@@ -346,10 +341,10 @@
       margin-top: 8px;
       display: inline-block;
       font-size: 11px;
-      background: rgba(255, 255, 255, 0.75);
+      background: rgba(255, 255, 255, 0.8);
       padding: 2px 8px;
       border-radius: 6px;
-      color: #374151;
+      color: #111827;
     }
   </style>
 </head>
@@ -360,7 +355,7 @@
   <div id="noteCard" class="color-yellow">
     <div id="dragHeader" class="drag-handle">
       <div class="title-wrap">
-        <span class="grip-icon" title="Drag to move">⋮⋮</span>
+        <span class="grip-icon" title="Drag to move">::</span>
         <div>
           <span class="author-sub">శ్రీహరి డి</span>
           <h1 class="app-title">Sticky Notes</h1>
@@ -372,8 +367,8 @@
         <button type="button" id="dotGreen" class="color-dot dot-green" title="Green"></button>
         <button type="button" id="dotBlue" class="color-dot dot-blue" title="Blue"></button>
         <button type="button" id="dotPink" class="color-dot dot-pink" title="Pink"></button>
-        <button type="button" id="resetPosBtn" class="reset-btn" title="Reset Position">↺</button>
-        <button type="button" id="closeCardBtn" class="close-btn" title="Close">✕</button>
+        <button type="button" id="resetPosBtn" class="reset-btn" title="Reset Position">Reset</button>
+        <button type="button" id="closeCardBtn" class="close-btn" title="Close">X</button>
       </div>
     </div>
 
@@ -397,15 +392,15 @@
 
     <div class="bottom-controls">
       <div class="reminder-box">
-        <span>🔔</span>
+        <span>Alarm</span>
         <input id="reminderInput" type="datetime-local" />
       </div>
-      <button type="button" id="recordBtn" class="record-btn">🎙️ Record Audio</button>
+      <button type="button" id="recordBtn" class="record-btn">Record Audio</button>
     </div>
 
     <div id="audioPreviewBox" class="hidden">
       <audio id="audioPlayer" controls></audio>
-      <button type="button" id="delAudioBtn" class="del-audio-btn" title="Delete Audio">✕</button>
+      <button type="button" id="delAudioBtn" class="del-audio-btn" title="Delete Audio">X</button>
     </div>
 
     <button type="button" id="saveNoteBtn" class="save-btn">+ Save Sticky Note</button>
@@ -421,56 +416,56 @@
 
   <script>
     (function() {
-      const card = document.getElementById('noteCard');
-      const reopenBtn = document.getElementById('reopenBtn');
-      const savedSection = document.getElementById('savedSection');
-      const dragHeader = document.getElementById('dragHeader');
-      const topControls = document.getElementById('topControls');
+      var card = document.getElementById("noteCard");
+      var reopenBtn = document.getElementById("reopenBtn");
+      var savedSection = document.getElementById("savedSection");
+      var dragHeader = document.getElementById("dragHeader");
+      var topControls = document.getElementById("topControls");
 
-      let currentColor = 'color-yellow';
-      let currentMode = 'text';
-      let posX = 0;
-      let posY = 0;
-      let isDragging = false;
-      let dragStartX = 0;
-      let dragStartY = 0;
+      var currentColor = "color-yellow";
+      var currentMode = "text";
+      var posX = 0;
+      var posY = 0;
+      var isDragging = false;
+      var dragStartX = 0;
+      var dragStartY = 0;
 
-      let mediaRecorder = null;
-      let audioChunks = [];
-      let currentAudioDataUrl = null;
-      let isRecording = false;
+      var mediaRecorder = null;
+      var audioChunks = [];
+      var currentAudioDataUrl = null;
+      var isRecording = false;
 
-      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-      let recognition = null;
-      let isListeningTelugu = false;
+      var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      var recognition = null;
+      var isListeningTelugu = false;
 
       function closeCard() {
-        card.classList.add('hidden');
-        savedSection.classList.add('hidden');
-        reopenBtn.classList.remove('hidden');
+        card.classList.add("hidden");
+        savedSection.classList.add("hidden");
+        reopenBtn.classList.remove("hidden");
       }
 
       function openCard() {
-        card.classList.remove('hidden');
-        savedSection.classList.remove('hidden');
-        reopenBtn.classList.add('hidden');
+        card.classList.remove("hidden");
+        savedSection.classList.remove("hidden");
+        reopenBtn.classList.add("hidden");
       }
 
       if (SpeechRecognition) {
         recognition = new SpeechRecognition();
-        recognition.lang = 'te-IN';
+        recognition.lang = "te-IN";
         recognition.continuous = false;
         recognition.interimResults = false;
 
         recognition.onresult = function(event) {
-          const transcript = event.results[0][0].transcript;
-          const textarea = document.getElementById('noteText');
-          textarea.value = textarea.value ? textarea.value + ' ' + transcript : transcript;
-          document.getElementById('speechStatus').textContent = 'Added Telugu speech';
+          var transcript = event.results[0][0].transcript;
+          var textarea = document.getElementById("noteText");
+          textarea.value = textarea.value ? (textarea.value + " " + transcript) : transcript;
+          document.getElementById("speechStatus").textContent = "Added Telugu speech";
         };
 
         recognition.onerror = function() {
-          document.getElementById('speechStatus').textContent = 'Voice input unavailable';
+          document.getElementById("speechStatus").textContent = "Voice input unavailable";
           stopTeluguSpeechUI();
         };
 
@@ -481,47 +476,47 @@
 
       function stopTeluguSpeechUI() {
         isListeningTelugu = false;
-        const btn = document.getElementById('teDictateBtn');
-        btn.classList.remove('recording');
-        btn.textContent = 'Telugu Voice to Text';
+        var btn = document.getElementById("teDictateBtn");
+        btn.classList.remove("recording");
+        btn.textContent = "Telugu Voice to Text";
       }
 
       function toggleTeluguSpeech() {
         if (!recognition) {
-          alert('This browser does not support Telugu speech-to-text. Use Record Audio instead.');
+          alert("This browser does not support Telugu speech-to-text. Use Record Audio instead.");
           return;
         }
-        const btn = document.getElementById('teDictateBtn');
-        const status = document.getElementById('speechStatus');
+        var btn = document.getElementById("teDictateBtn");
+        var status = document.getElementById("speechStatus");
         if (!isListeningTelugu) {
           try {
             recognition.start();
             isListeningTelugu = true;
-            status.textContent = 'Speak in Telugu...';
-            btn.classList.add('recording');
-            btn.textContent = 'Listening... (Tap to Stop)';
+            status.textContent = "Speak in Telugu...";
+            btn.classList.add("recording");
+            btn.textContent = "Listening...";
           } catch (err) {
             stopTeluguSpeechUI();
           }
         } else {
           recognition.stop();
           stopTeluguSpeechUI();
-          status.textContent = '';
+          status.textContent = "";
         }
       }
 
       function resetPosition() {
         posX = 0;
         posY = 0;
-        card.style.left = '0px';
-        card.style.top = '0px';
+        card.style.left = "0px";
+        card.style.top = "0px";
       }
 
       function startDrag(e) {
-        if (e.target && e.target.closest('button')) return;
+        if (e.target && e.target.closest("button")) return;
         isDragging = true;
-        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        var clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        var clientY = e.touches ? e.touches[0].clientY : e.clientY;
         dragStartX = clientX - posX;
         dragStartY = clientY - posY;
       }
@@ -529,70 +524,70 @@
       function onDrag(e) {
         if (!isDragging) return;
         if (e.touches) e.preventDefault();
-        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        var clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        var clientY = e.touches ? e.touches[0].clientY : e.clientY;
         posX = clientX - dragStartX;
         posY = clientY - dragStartY;
-        card.style.left = posX + 'px';
-        card.style.top = posY + 'px';
+        card.style.left = posX + "px";
+        card.style.top = posY + "px";
       }
 
       function stopDrag() {
         isDragging = false;
       }
 
-      topControls.addEventListener('mousedown', function(e) { e.stopPropagation(); });
-      topControls.addEventListener('touchstart', function(e) { e.stopPropagation(); }, { passive: true });
-      dragHeader.addEventListener('mousedown', startDrag);
-      window.addEventListener('mousemove', onDrag);
-      window.addEventListener('mouseup', stopDrag);
-      dragHeader.addEventListener('touchstart', startDrag, { passive: true });
-      window.addEventListener('touchmove', onDrag, { passive: false });
-      window.addEventListener('touchend', stopDrag);
+      topControls.addEventListener("mousedown", function(e) { e.stopPropagation(); });
+      topControls.addEventListener("touchstart", function(e) { e.stopPropagation(); }, { passive: true });
+      dragHeader.addEventListener("mousedown", startDrag);
+      window.addEventListener("mousemove", onDrag);
+      window.addEventListener("mouseup", stopDrag);
+      dragHeader.addEventListener("touchstart", startDrag, { passive: true });
+      window.addEventListener("touchmove", onDrag, { passive: false });
+      window.addEventListener("touchend", stopDrag);
 
       function setColor(colorClass) {
-        card.classList.remove('color-yellow', 'color-green', 'color-blue', 'color-pink');
+        card.classList.remove("color-yellow", "color-green", "color-blue", "color-pink");
         card.classList.add(colorClass);
         currentColor = colorClass;
       }
 
       function switchMode(mode) {
         currentMode = mode;
-        const textWrap = document.getElementById('textAreaWrapper');
-        const drawWrap = document.getElementById('drawAreaWrapper');
-        const btnText = document.getElementById('btnTextMode');
-        const btnDraw = document.getElementById('btnDrawMode');
+        var textWrap = document.getElementById("textAreaWrapper");
+        var drawWrap = document.getElementById("drawAreaWrapper");
+        var btnText = document.getElementById("btnTextMode");
+        var btnDraw = document.getElementById("btnDrawMode");
 
-        if (mode === 'text') {
-          textWrap.classList.remove('hidden');
-          drawWrap.classList.add('hidden');
-          btnText.classList.add('active');
-          btnDraw.classList.remove('active');
+        if (mode === "text") {
+          textWrap.classList.remove("hidden");
+          drawWrap.classList.add("hidden");
+          btnText.classList.add("active");
+          btnDraw.classList.remove("active");
         } else {
-          textWrap.classList.add('hidden');
-          drawWrap.classList.remove('hidden');
-          btnDraw.classList.add('active');
-          btnText.classList.remove('active');
+          textWrap.classList.add("hidden");
+          drawWrap.classList.remove("hidden");
+          btnDraw.classList.add("active");
+          btnText.classList.remove("active");
           resizeCanvas();
         }
       }
 
-      const canvas = document.getElementById('drawCanvas');
-      const ctx = canvas.getContext('2d');
-      let drawing = false;
-      let hasDrawing = false;
+      var canvas = document.getElementById("drawCanvas");
+      var ctx = canvas.getContext("2d");
+      var drawing = false;
+      var hasDrawing = false;
 
       function resizeCanvas() {
-        const rect = canvas.getBoundingClientRect();
+        var rect = canvas.getBoundingClientRect();
         if (rect.width > 0) {
-          const temp = hasDrawing ? canvas.toDataURL() : null;
+          var temp = hasDrawing ? canvas.toDataURL() : null;
           canvas.width = Math.max(200, Math.floor(rect.width));
           canvas.height = 160;
           ctx.lineWidth = 2.5;
-          ctx.lineCap = 'round';
-          ctx.strokeStyle = '#111827';
+          ctx.lineCap = "round";
+          ctx.strokeStyle = "#111827";
           if (temp) {
-            const img = new Image();
+            var img = new Image();
             img.onload = function() { ctx.drawImage(img, 0, 0); };
             img.src = temp;
           }
@@ -600,11 +595,11 @@
       }
 
       function getPos(e) {
-        const rect = canvas.getBoundingClientRect();
-        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-        const scaleX = canvas.width / (rect.width || 1);
-        const scaleY = canvas.height / (rect.height || 1);
+        var rect = canvas.getBoundingClientRect();
+        var clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        var clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        var scaleX = canvas.width / (rect.width || 1);
+        var scaleY = canvas.height / (rect.height || 1);
         return {
           x: (clientX - rect.left) * scaleX,
           y: (clientY - rect.top) * scaleY
@@ -614,7 +609,7 @@
       function startDraw(e) {
         drawing = true;
         hasDrawing = true;
-        const pos = getPos(e);
+        var pos = getPos(e);
         ctx.beginPath();
         ctx.moveTo(pos.x, pos.y);
       }
@@ -622,7 +617,7 @@
       function moveDraw(e) {
         if (!drawing) return;
         e.preventDefault();
-        const pos = getPos(e);
+        var pos = getPos(e);
         ctx.lineTo(pos.x, pos.y);
         ctx.stroke();
       }
@@ -631,16 +626,16 @@
         drawing = false;
       }
 
-      canvas.addEventListener('mousedown', startDraw);
-      canvas.addEventListener('mousemove', moveDraw);
-      window.addEventListener('mouseup', endDraw);
-      canvas.addEventListener('touchstart', startDraw, { passive: false });
-      canvas.addEventListener('touchmove', moveDraw, { passive: false });
-      canvas.addEventListener('touchend', endDraw);
+      canvas.addEventListener("mousedown", startDraw);
+      canvas.addEventListener("mousemove", moveDraw);
+      window.addEventListener("mouseup", endDraw);
+      canvas.addEventListener("touchstart", startDraw, { passive: false });
+      canvas.addEventListener("touchmove", moveDraw, { passive: false });
+      canvas.addEventListener("touchend", endDraw);
 
       function clearCurrent() {
-        if (currentMode === 'text') {
-          document.getElementById('noteText').value = '';
+        if (currentMode === "text") {
+          document.getElementById("noteText").value = "";
         } else {
           ctx.clearRect(0, 0, canvas.width, canvas.height);
           hasDrawing = false;
@@ -648,14 +643,14 @@
       }
 
       async function toggleRecording() {
-        const btn = document.getElementById('recordBtn');
+        var btn = document.getElementById("recordBtn");
         if (!isRecording) {
           try {
             if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-              alert('Audio recording is not supported in this browser.');
+              alert("Audio recording is not supported in this browser.");
               return;
             }
-            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            var stream = await navigator.mediaDevices.getUserMedia({ audio: true });
             mediaRecorder = new MediaRecorder(stream);
             audioChunks = [];
 
@@ -664,12 +659,12 @@
             };
 
             mediaRecorder.onstop = function() {
-              const blob = new Blob(audioChunks, { type: 'audio/webm' });
-              const reader = new FileReader();
+              var blob = new Blob(audioChunks, { type: "audio/webm" });
+              var reader = new FileReader();
               reader.onloadend = function() {
                 currentAudioDataUrl = reader.result;
-                document.getElementById('audioPlayer').src = currentAudioDataUrl;
-                document.getElementById('audioPreviewBox').classList.remove('hidden');
+                document.getElementById("audioPlayer").src = currentAudioDataUrl;
+                document.getElementById("audioPreviewBox").classList.remove("hidden");
               };
               reader.readAsDataURL(blob);
               stream.getTracks().forEach(function(t) { t.stop(); });
@@ -677,30 +672,30 @@
 
             mediaRecorder.start();
             isRecording = true;
-            btn.classList.add('recording');
-            btn.textContent = '⏹ Stop';
+            btn.classList.add("recording");
+            btn.textContent = "Stop";
           } catch (err) {
-            alert('Please allow microphone permission to record audio.');
+            alert("Please allow microphone permission to record audio.");
           }
         } else {
-          if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+          if (mediaRecorder && mediaRecorder.state !== "inactive") {
             mediaRecorder.stop();
           }
           isRecording = false;
-          btn.classList.remove('recording');
-          btn.textContent = '🎙️ Record Audio';
+          btn.classList.remove("recording");
+          btn.textContent = "Record Audio";
         }
       }
 
       function deleteAudio() {
         currentAudioDataUrl = null;
-        document.getElementById('audioPlayer').src = '';
-        document.getElementById('audioPreviewBox').classList.add('hidden');
+        document.getElementById("audioPlayer").src = "";
+        document.getElementById("audioPreviewBox").classList.add("hidden");
       }
 
       function getNotes() {
         try {
-          return JSON.parse(localStorage.getItem('clean_sticky_notes') || '[]');
+          return JSON.parse(localStorage.getItem("clean_sticky_notes") || "[]");
         } catch (e) {
           return [];
         }
@@ -708,23 +703,23 @@
 
       function saveNotesStorage(notes) {
         try {
-          localStorage.setItem('clean_sticky_notes', JSON.stringify(notes));
+          localStorage.setItem("clean_sticky_notes", JSON.stringify(notes));
         } catch (e) {
-          alert('Storage limit reached. Try deleting older notes.');
+          alert("Storage limit reached. Try deleting older notes.");
         }
       }
 
       function saveNote() {
-        const textVal = document.getElementById('noteText').value.trim();
-        const reminderVal = document.getElementById('reminderInput').value;
-        const drawingData = hasDrawing ? canvas.toDataURL() : null;
+        var textVal = document.getElementById("noteText").value.trim();
+        var reminderVal = document.getElementById("reminderInput").value;
+        var drawingData = hasDrawing ? canvas.toDataURL() : null;
 
         if (!textVal && !drawingData && !currentAudioDataUrl) {
-          alert('Please enter text, draw a note, or record audio.');
+          alert("Please enter text, draw a note, or record audio.");
           return;
         }
 
-        const notes = getNotes();
+        var notes = getNotes();
         notes.unshift({
           id: Date.now(),
           text: textVal,
@@ -736,9 +731,9 @@
 
         saveNotesStorage(notes);
 
-        document.getElementById('noteText').value = '';
-        document.getElementById('reminderInput').value = '';
-        document.getElementById('speechStatus').textContent = '';
+        document.getElementById("noteText").value = "";
+        document.getElementById("reminderInput").value = "";
+        document.getElementById("speechStatus").textContent = "";
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         hasDrawing = false;
         deleteAudio();
@@ -746,61 +741,64 @@
       }
 
       function deleteNote(id) {
-        const notes = getNotes().filter(function(n) { return n.id !== id; });
+        var notes = getNotes().filter(function(n) { return n.id !== id; });
         saveNotesStorage(notes);
         renderNotes();
       }
 
       function escapeHtml(str) {
-        return String(str).replace(/[&<>"']/g, function(m) {
-          return { '&': '&', '<': '<', '>': '>', '"': '"', "'": ''' }[m];
-        });
+        return String(str)
+          .replace(/&/g, "&")
+          .replace(/</g, "<")
+          .replace(/>/g, ">")
+          .replace(/"/g, """)
+          .replace(/'/g, "'");
       }
 
       function renderNotes() {
-        const list = document.getElementById('notesList');
-        const notes = getNotes();
-        document.getElementById('noteCount').textContent = notes.length;
+        var list = document.getElementById("notesList");
+        var notes = getNotes();
+        document.getElementById("noteCount").textContent = notes.length;
 
         if (notes.length === 0) {
-          list.innerHTML = '<p style="text-align:center;font-size:12px;color:#9ca3af;padding:12px 0;">No saved notes yet.</p>';
+          list.innerHTML = "<p style=\"text-align:center;font-size:12px;color:#9ca3af;padding:12px 0;\">No saved notes yet.</p>";
           return;
         }
 
         list.innerHTML = notes.map(function(n) {
-          const itemColor = n.color || 'color-yellow';
+          var itemColor = n.color || "color-yellow";
           return (
-            '<div class="note-item ' + itemColor + '">' +
-              '<button type="button" class="del-note-btn" data-id="' + n.id + '">✕</button>' +
-              (n.text ? '<p class="note-text">' + escapeHtml(n.text) + '</p>' : '') +
-              (n.drawing ? '<img src="' + n.drawing + '" class="note-img" />' : '') +
-              (n.audio ? '<audio controls src="' + n.audio + '" class="note-audio"></audio>' : '') +
-              (n.reminder ? '<div class="note-reminder">⏰ ' + escapeHtml(n.reminder.replace('T', ' ')) + '</div>' : '') +
-            '</div>'
+            "<div class=\"note-item " + itemColor + "\">" +
+              "<button type=\"button\" class=\"del-note-btn\" data-id=\"" + n.id + "\">X</button>" +
+              (n.text ? "<p class=\"note-text\">" + escapeHtml(n.text) + "</p>" : "") +
+              (n.drawing ? "<img src=\"" + n.drawing + "\" class=\"note-img\" />" : "") +
+              (n.audio ? "<audio controls src=\"" + n.audio + "\" class=\"note-audio\"></audio>" : "") +
+              (n.reminder ? "<div class=\"note-reminder\">Reminder: " + escapeHtml(n.reminder.replace("T", " ")) + "</div>" : "") +
+            "</div>"
           );
-        }).join('');
+        }).join("");
 
-        list.querySelectorAll('.del-note-btn').forEach(function(btn) {
-          btn.addEventListener('click', function() {
-            deleteNote(Number(btn.getAttribute('data-id')));
+        list.querySelectorAll(".del-note-btn").forEach(function(btn) {
+          btn.addEventListener("click", function() {
+            deleteNote(Number(btn.getAttribute("data-id")));
           });
         });
       }
 
-      reopenBtn.addEventListener('click', openCard);
-      document.getElementById('dotYellow').addEventListener('click', function() { setColor('color-yellow'); });
-      document.getElementById('dotGreen').addEventListener('click', function() { setColor('color-green'); });
-      document.getElementById('dotBlue').addEventListener('click', function() { setColor('color-blue'); });
-      document.getElementById('dotPink').addEventListener('click', function() { setColor('color-pink'); });
-      document.getElementById('resetPosBtn').addEventListener('click', resetPosition);
-      document.getElementById('closeCardBtn').addEventListener('click', closeCard);
-      document.getElementById('btnTextMode').addEventListener('click', function() { switchMode('text'); });
-      document.getElementById('btnDrawMode').addEventListener('click', function() { switchMode('draw'); });
-      document.getElementById('clearBtn').addEventListener('click', clearCurrent);
-      document.getElementById('teDictateBtn').addEventListener('click', toggleTeluguSpeech);
-      document.getElementById('recordBtn').addEventListener('click', toggleRecording);
-      document.getElementById('delAudioBtn').addEventListener('click', deleteAudio);
-      document.getElementById('saveNoteBtn').addEventListener('click', saveNote);
+      reopenBtn.addEventListener("click", openCard);
+      document.getElementById("dotYellow").addEventListener("click", function() { setColor("color-yellow"); });
+      document.getElementById("dotGreen").addEventListener("click", function() { setColor("color-green"); });
+      document.getElementById("dotBlue").addEventListener("click", function() { setColor("color-blue"); });
+      document.getElementById("dotPink").addEventListener("click", function() { setColor("color-pink"); });
+      document.getElementById("resetPosBtn").addEventListener("click", resetPosition);
+      document.getElementById("closeCardBtn").addEventListener("click", closeCard);
+      document.getElementById("btnTextMode").addEventListener("click", function() { switchMode("text"); });
+      document.getElementById("btnDrawMode").addEventListener("click", function() { switchMode("draw"); });
+      document.getElementById("clearBtn").addEventListener("click", clearCurrent);
+      document.getElementById("teDictateBtn").addEventListener("click", toggleTeluguSpeech);
+      document.getElementById("recordBtn").addEventListener("click", toggleRecording);
+      document.getElementById("delAudioBtn").addEventListener("click", deleteAudio);
+      document.getElementById("saveNoteBtn").addEventListener("click", saveNote);
 
       openCard();
       renderNotes();
