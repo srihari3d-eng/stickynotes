@@ -1,0 +1,12 @@
+{
+  "background_color": "#ffffff",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "Sticky Notes",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "Sticky Notes",
+  "start_url": "/",
+  "theme_color": "#ffffff",
+  "description": "It is a Sticky Notes used for Mobile Users"
+}
