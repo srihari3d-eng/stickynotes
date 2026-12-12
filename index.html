@@ -746,13 +746,13 @@
         renderNotes();
       }
 
-      function escapeHtml(str) {
-        return String(str)
-          .replace(/&/g, "&")
-          .replace(/</g, "<")
-          .replace(/>/g, ">")
-          .replace(/"/g, """)
-          .replace(/'/g, "'");
+      function escapeText(str) {
+        var s = String(str);
+        s = s.split("&").join("&");
+        s = s.split("<").join("<");
+        s = s.split(">").join(">");
+        s = s.split('"').join(""");
+        return s;
       }
 
       function renderNotes() {
@@ -765,24 +765,34 @@
           return;
         }
 
-        list.innerHTML = notes.map(function(n) {
+        var html = "";
+        for (var i = 0; i < notes.length; i++) {
+          var n = notes[i];
           var itemColor = n.color || "color-yellow";
-          return (
-            "<div class=\"note-item " + itemColor + "\">" +
-              "<button type=\"button\" class=\"del-note-btn\" data-id=\"" + n.id + "\">X</button>" +
-              (n.text ? "<p class=\"note-text\">" + escapeHtml(n.text) + "</p>" : "") +
-              (n.drawing ? "<img src=\"" + n.drawing + "\" class=\"note-img\" />" : "") +
-              (n.audio ? "<audio controls src=\"" + n.audio + "\" class=\"note-audio\"></audio>" : "") +
-              (n.reminder ? "<div class=\"note-reminder\">Reminder: " + escapeHtml(n.reminder.replace("T", " ")) + "</div>" : "") +
-            "</div>"
-          );
-        }).join("");
+          html += "<div class=\"note-item " + itemColor + "\">";
+          html += "<button type=\"button\" class=\"del-note-btn\" data-id=\"" + n.id + "\">X</button>";
+          if (n.text) {
+            html += "<p class=\"note-text\">" + escapeText(n.text) + "</p>";
+          }
+          if (n.drawing) {
+            html += "<img src=\"" + n.drawing + "\" class=\"note-img\" />";
+          }
+          if (n.audio) {
+            html += "<audio controls src=\"" + n.audio + "\" class=\"note-audio\"></audio>";
+          }
+          if (n.reminder) {
+            html += "<div class=\"note-reminder\">Reminder: " + escapeText(n.reminder.split("T").join(" ")) + "</div>";
+          }
+          html += "</div>";
+        }
+        list.innerHTML = html;
 
-        list.querySelectorAll(".del-note-btn").forEach(function(btn) {
-          btn.addEventListener("click", function() {
-            deleteNote(Number(btn.getAttribute("data-id")));
+        var delBtns = list.querySelectorAll(".del-note-btn");
+        for (var j = 0; j < delBtns.length; j++) {
+          delBtns[j].addEventListener("click", function() {
+            deleteNote(Number(this.getAttribute("data-id")));
           });
-        });
+        }
       }
 
       reopenBtn.addEventListener("click", openCard);
