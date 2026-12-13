@@ -38,7 +38,7 @@
       position: relative;
       left: 0px;
       top: 0px;
-      width: min(285px, 94vw);
+      width: 94vw;
       max-width: 96vw;
       min-width: 170px;
       border-radius: 12px;
@@ -305,7 +305,7 @@
     }
 
     #savedSection {
-      width: min(285px, 94vw);
+      width: 94vw;
       max-width: 96vw;
       margin-top: 12px;
     }
@@ -508,6 +508,7 @@
       var isResizing = false;
       var resizeStartX = 0;
       var resizeStartWidth = 0;
+      var hasCustomWidth = false;
 
       var mediaRecorder = null;
       var audioChunks = [];
@@ -589,18 +590,25 @@
         }
       }
 
-      function getDefaultWidth() {
-        return Math.min(285, Math.max(180, Math.floor(window.innerWidth * 0.94)));
+      function getScreenDefaultWidth() {
+        var avail = window.innerWidth || document.documentElement.clientWidth || 360;
+        return Math.max(170, Math.floor(avail * 0.94));
       }
 
       function applyCardWidth(w) {
-        var maxW = Math.floor(window.innerWidth * 0.96);
+        var avail = window.innerWidth || document.documentElement.clientWidth || 360;
+        var maxW = Math.max(170, Math.floor(avail * 0.96));
         var clamped = Math.min(maxW, Math.max(170, Math.floor(w)));
         card.style.width = clamped + 'px';
         savedSection.style.width = clamped + 'px';
         if (currentMode === 'draw') {
           resizeCanvas();
         }
+      }
+
+      function syncToScreenDefault() {
+        hasCustomWidth = false;
+        applyCardWidth(getScreenDefaultWidth());
       }
 
       function ensureAlwaysOpen() {
@@ -668,7 +676,7 @@
         posY = 0;
         card.style.left = '0px';
         card.style.top = '0px';
-        applyCardWidth(getDefaultWidth());
+        syncToScreenDefault();
         ensureAlwaysOpen();
       }
 
@@ -695,6 +703,7 @@
           if (e.touches) e.preventDefault();
           var rx = e.touches ? e.touches[0].clientX : e.clientX;
           var deltaX = rx - resizeStartX;
+          hasCustomWidth = true;
           applyCardWidth(resizeStartWidth + deltaX);
         }
       }
@@ -726,11 +735,10 @@
 
       window.addEventListener('resize', function() {
         ensureAlwaysOpen();
-        if (!card.style.width) {
-          applyCardWidth(getDefaultWidth());
+        if (!hasCustomWidth) {
+          applyCardWidth(getScreenDefaultWidth());
         } else {
-          var currentW = card.getBoundingClientRect().width;
-          applyCardWidth(currentW);
+          applyCardWidth(card.getBoundingClientRect().width);
         }
       });
 
@@ -1029,7 +1037,7 @@
       document.getElementById('delAudioBtn').addEventListener('click', deleteAudio);
       document.getElementById('saveNoteBtn').addEventListener('click', saveNote);
 
-      applyCardWidth(getDefaultWidth());
+      syncToScreenDefault();
       ensureAlwaysOpen();
       renderNotes();
       checkReminders();
