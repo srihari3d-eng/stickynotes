@@ -367,9 +367,60 @@
       border-radius: 5px;
       color: #111827;
     }
+
+    /* Alarm Alert Banner */
+    #alarmAlertBox {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(320px, 92vw);
+      background: #fef2f2;
+      border: 2px solid #dc2626;
+      border-radius: 12px;
+      padding: 12px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+      z-index: 9999;
+    }
+    .alarm-title {
+      margin: 0 0 4px 0;
+      font-size: 13px;
+      font-weight: bold;
+      color: #b91c1c;
+    }
+    .alarm-msg {
+      margin: 0 0 8px 0;
+      font-size: 12px;
+      color: #111827;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .alarm-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+    .alarm-dismiss-btn {
+      padding: 5px 12px;
+      border-radius: 7px;
+      border: none;
+      background: #dc2626;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: bold;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
+
+  <div id="alarmAlertBox" class="hidden">
+    <p class="alarm-title">Alarm Reminder</p>
+    <p id="alarmAlertText" class="alarm-msg"></p>
+    <div class="alarm-actions">
+      <button type="button" id="dismissAlarmBtn" class="alarm-dismiss-btn">Dismiss</button>
+    </div>
+  </div>
 
   <button type="button" id="reopenBtn" class="hidden">Open Note</button>
 
@@ -442,6 +493,9 @@
       var dragHeader = document.getElementById('dragHeader');
       var topControls = document.getElementById('topControls');
       var resizeHandle = document.getElementById('resizeHandle');
+      var alarmAlertBox = document.getElementById('alarmAlertBox');
+      var alarmAlertText = document.getElementById('alarmAlertText');
+      var dismissAlarmBtn = document.getElementById('dismissAlarmBtn');
 
       var currentColor = 'color-yellow';
       var currentMode = 'text';
@@ -464,6 +518,77 @@
       var recognition = null;
       var isListeningTelugu = false;
 
+      function playAlarmBeep() {
+        try {
+          var AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          var ctxAudio = new AudioCtx();
+          var osc = ctxAudio.createOscillator();
+          var gain = ctxAudio.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(880, ctxAudio.currentTime);
+          gain.gain.setValueAtTime(0.2, ctxAudio.currentTime);
+          osc.connect(gain);
+          gain.connect(ctxAudio.destination);
+          osc.start();
+          setTimeout(function() {
+            osc.stop();
+            ctxAudio.close();
+          }, 500);
+        } catch (e) {}
+      }
+
+      function showAlarmAlert(note) {
+        var msg = (note.text ? note.text : 'Saved Note') + '\nTime: ' + String(note.reminder || '').split('T').join(' ');
+        alarmAlertText.textContent = msg;
+        alarmAlertBox.classList.remove('hidden');
+        playAlarmBeep();
+      }
+
+      dismissAlarmBtn.addEventListener('click', function() {
+        alarmAlertBox.classList.add('hidden');
+      });
+
+      function parseLocalReminderMs(remStr) {
+        if (!remStr || typeof remStr !== 'string') return null;
+        var parts = remStr.split('T');
+        if (parts.length !== 2) return null;
+        var d = parts[0].split('-');
+        var t = parts[1].split(':');
+        if (d.length < 3 || t.length < 2) return null;
+        var dt = new Date(
+          Number(d[0]),
+          Number(d[1]) - 1,
+          Number(d[2]),
+          Number(t[0]),
+          Number(t[1]),
+          t[2] ? Number(t[2]) : 0
+        );
+        return dt.getTime();
+      }
+
+      function checkReminders() {
+        var notes = getNotes();
+        var nowMs = Date.now();
+        var changed = false;
+
+        for (var i = 0; i < notes.length; i++) {
+          var n = notes[i];
+          if (n.reminder && !n.alerted) {
+            var targetMs = parseLocalReminderMs(n.reminder);
+            if (targetMs !== null && nowMs >= targetMs) {
+              n.alerted = true;
+              changed = true;
+              showAlarmAlert(n);
+            }
+          }
+        }
+
+        if (changed) {
+          saveNotesStorage(notes);
+        }
+      }
+
       function getDefaultWidth() {
         return Math.min(285, Math.max(180, Math.floor(window.innerWidth * 0.94)));
       }
@@ -478,13 +603,7 @@
         }
       }
 
-      function closeCard() {
-        card.classList.add('hidden');
-        savedSection.classList.add('hidden');
-        reopenBtn.classList.remove('hidden');
-      }
-
-      function openCard() {
+      function ensureAlwaysOpen() {
         card.classList.remove('hidden');
         savedSection.classList.remove('hidden');
         reopenBtn.classList.add('hidden');
@@ -550,6 +669,7 @@
         card.style.left = '0px';
         card.style.top = '0px';
         applyCardWidth(getDefaultWidth());
+        ensureAlwaysOpen();
       }
 
       function startDrag(e) {
@@ -605,12 +725,24 @@
       window.addEventListener('touchend', stopDrag);
 
       window.addEventListener('resize', function() {
+        ensureAlwaysOpen();
         if (!card.style.width) {
           applyCardWidth(getDefaultWidth());
         } else {
           var currentW = card.getBoundingClientRect().width;
           applyCardWidth(currentW);
         }
+      });
+
+      document.addEventListener('visibilitychange', function() {
+        if (!document.hidden) {
+          ensureAlwaysOpen();
+          checkReminders();
+        }
+      });
+
+      window.addEventListener('focus', function() {
+        ensureAlwaysOpen();
       });
 
       function setColor(colorClass) {
@@ -794,6 +926,7 @@
           drawing: drawingData,
           audio: currentAudioDataUrl,
           reminder: reminderVal,
+          alerted: false,
           color: currentColor
         });
 
@@ -806,6 +939,7 @@
         hasDrawing = false;
         deleteAudio();
         renderNotes();
+        checkReminders();
       }
 
       function deleteNote(id) {
@@ -880,13 +1014,13 @@
         }
       }
 
-      reopenBtn.addEventListener('click', openCard);
+      reopenBtn.addEventListener('click', ensureAlwaysOpen);
       document.getElementById('dotYellow').addEventListener('click', function() { setColor('color-yellow'); });
       document.getElementById('dotGreen').addEventListener('click', function() { setColor('color-green'); });
       document.getElementById('dotBlue').addEventListener('click', function() { setColor('color-blue'); });
       document.getElementById('dotPink').addEventListener('click', function() { setColor('color-pink'); });
       document.getElementById('resetPosBtn').addEventListener('click', resetPosition);
-      document.getElementById('closeCardBtn').addEventListener('click', closeCard);
+      document.getElementById('closeCardBtn').addEventListener('click', ensureAlwaysOpen);
       document.getElementById('btnTextMode').addEventListener('click', function() { switchMode('text'); });
       document.getElementById('btnDrawMode').addEventListener('click', function() { switchMode('draw'); });
       document.getElementById('clearBtn').addEventListener('click', clearCurrent);
@@ -896,8 +1030,13 @@
       document.getElementById('saveNoteBtn').addEventListener('click', saveNote);
 
       applyCardWidth(getDefaultWidth());
-      openCard();
+      ensureAlwaysOpen();
       renderNotes();
+      checkReminders();
+      setInterval(function() {
+        ensureAlwaysOpen();
+        checkReminders();
+      }, 15000);
     })();
   </script>
 </body>
