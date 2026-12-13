@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="google" content="notranslate" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Sticky Notes</title>
+  <title>Notes</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#fef08a" />
   <style>
@@ -13,7 +13,7 @@
       font-family: Arial, sans-serif;
       background-color: #f3f4f6;
       margin: 0;
-      padding: 14px;
+      padding: 8px;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
@@ -23,13 +23,13 @@
     .hidden { display: none !important; }
 
     #reopenBtn {
-      margin-bottom: 12px;
-      padding: 10px 16px;
-      border-radius: 10px;
+      margin-bottom: 6px;
+      padding: 5px 10px;
+      border-radius: 7px;
       background: #facc15;
       color: #111827;
       font-weight: bold;
-      font-size: 14px;
+      font-size: 11px;
       border: 1px solid #eab308;
       cursor: pointer;
     }
@@ -38,12 +38,12 @@
       position: relative;
       left: 0px;
       top: 0px;
-      width: 380px;
-      max-width: 96vw;
-      min-width: 260px;
-      border-radius: 14px;
-      padding: 14px;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+      width: 240px;
+      max-width: 94vw;
+      min-width: 190px;
+      border-radius: 10px;
+      padding: 8px;
+      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.12);
       border: 1px solid #fde047;
       background-color: #fef08a;
     }
@@ -56,8 +56,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding-bottom: 10px;
+      gap: 4px;
+      padding-bottom: 6px;
       border-bottom: 1px solid rgba(0, 0, 0, 0.15);
       cursor: grab;
       touch-action: none;
@@ -68,35 +68,29 @@
     .title-wrap {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 4px;
     }
     .grip-icon {
-      font-size: 14px;
+      font-size: 10px;
       color: #374151;
       font-weight: bold;
     }
-    .author-sub {
-      display: block;
-      font-size: 9px;
-      color: #4b5563;
-      line-height: 1.1;
-    }
     .app-title {
       margin: 0;
-      font-size: 16px;
+      font-size: 12px;
       font-weight: bold;
       color: #111827;
-      line-height: 1.2;
+      line-height: 1.1;
     }
 
     .top-controls {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 3px;
     }
     .color-dot {
-      width: 18px;
-      height: 18px;
+      width: 11px;
+      height: 11px;
       border-radius: 50%;
       border: 1px solid rgba(0, 0, 0, 0.3);
       cursor: pointer;
@@ -108,39 +102,40 @@
     .dot-pink   { background: #f472b6; }
 
     .reset-btn {
-      padding: 3px 7px;
-      border-radius: 6px;
+      padding: 2px 4px;
+      border-radius: 4px;
       background: #ffffff;
       border: 1px solid rgba(0, 0, 0, 0.2);
-      font-size: 11px;
+      font-size: 8px;
       font-weight: bold;
       color: #111827;
       cursor: pointer;
     }
     .close-btn {
-      width: 24px;
-      height: 24px;
+      width: 16px;
+      height: 16px;
       border-radius: 50%;
       background: rgba(0, 0, 0, 0.15);
       border: none;
       color: #111827;
-      font-size: 13px;
+      font-size: 9px;
       font-weight: bold;
       cursor: pointer;
+      padding: 0;
     }
     .close-btn:hover { background: #dc2626; color: #ffffff; }
 
     .mode-row {
       display: flex;
-      gap: 8px;
-      margin-top: 12px;
+      gap: 4px;
+      margin-top: 6px;
     }
     .mode-btn {
       flex: 1;
-      padding: 7px 10px;
-      border-radius: 8px;
+      padding: 4px 5px;
+      border-radius: 5px;
       border: 1px solid rgba(0, 0, 0, 0.2);
-      font-size: 12px;
+      font-size: 10px;
       font-weight: bold;
       cursor: pointer;
       background: #ffffff;
@@ -151,43 +146,44 @@
       color: #ffffff;
     }
     .clear-btn {
-      padding: 7px 12px;
-      border-radius: 8px;
+      padding: 4px 6px;
+      border-radius: 5px;
       border: 1px solid rgba(0, 0, 0, 0.2);
       background: #ffffff;
       color: #dc2626;
-      font-size: 12px;
+      font-size: 10px;
       font-weight: bold;
       cursor: pointer;
     }
 
-    #textAreaWrapper { margin-top: 12px; }
+    #textAreaWrapper { margin-top: 6px; }
     #noteText {
       width: 100%;
-      min-height: 110px;
-      border-radius: 10px;
+      height: 58px;
+      min-height: 45px;
+      border-radius: 7px;
       border: 1px solid rgba(0, 0, 0, 0.2);
       background: #ffffff;
-      padding: 10px;
-      font-size: 14px;
+      padding: 6px;
+      font-size: 11px;
       color: #111827;
       resize: vertical;
       font-family: Arial, sans-serif;
     }
     .voice-row {
-      margin-top: 6px;
+      margin-top: 4px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 4px;
     }
     .te-btn {
-      padding: 6px 10px;
-      border-radius: 8px;
+      padding: 3px 6px;
+      border-radius: 5px;
       border: none;
       background: #d97706;
       color: #ffffff;
-      font-size: 12px;
+      font-size: 9px;
       font-weight: bold;
       cursor: pointer;
     }
@@ -195,15 +191,15 @@
       background: #111827;
     }
     .speech-status {
-      font-size: 11px;
+      font-size: 9px;
       color: #374151;
     }
 
-    #drawAreaWrapper { margin-top: 12px; }
+    #drawAreaWrapper { margin-top: 6px; }
     #drawCanvas {
       width: 100%;
-      height: 160px;
-      border-radius: 10px;
+      height: 90px;
+      border-radius: 7px;
       border: 1px solid rgba(0, 0, 0, 0.25);
       background: #ffffff;
       touch-action: none;
@@ -212,54 +208,54 @@
     }
 
     .bottom-controls {
-      margin-top: 12px;
+      margin-top: 6px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 4px;
     }
     .reminder-box {
       flex: 1;
-      min-width: 165px;
+      min-width: 105px;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 3px;
       background: #ffffff;
       border: 1px solid rgba(0, 0, 0, 0.2);
-      border-radius: 8px;
-      padding: 6px 8px;
-      font-size: 12px;
+      border-radius: 5px;
+      padding: 3px 5px;
+      font-size: 9px;
     }
     .reminder-box input {
       border: none;
       background: transparent;
-      font-size: 12px;
+      font-size: 9px;
       width: 100%;
       color: #111827;
     }
     .record-btn {
-      padding: 7px 12px;
-      border-radius: 8px;
+      padding: 4px 6px;
+      border-radius: 5px;
       border: none;
       background: #dc2626;
       color: #ffffff;
-      font-size: 12px;
+      font-size: 9px;
       font-weight: bold;
       cursor: pointer;
     }
 
     #audioPreviewBox {
-      margin-top: 8px;
+      margin-top: 5px;
       background: #ffffff;
-      border-radius: 8px;
-      padding: 6px 8px;
+      border-radius: 5px;
+      padding: 3px 5px;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 4px;
     }
     #audioPreviewBox audio {
-      height: 32px;
+      height: 22px;
       width: 100%;
     }
     .del-audio-btn {
@@ -267,100 +263,98 @@
       background: transparent;
       color: #dc2626;
       font-weight: bold;
+      font-size: 10px;
       cursor: pointer;
-      padding: 4px 6px;
+      padding: 2px;
     }
 
     .save-btn {
-      margin-top: 12px;
+      margin-top: 6px;
       width: 100%;
-      padding: 10px 14px;
-      border-radius: 10px;
+      padding: 6px 8px;
+      border-radius: 7px;
       border: none;
       background: #111827;
       color: #ffffff;
-      font-size: 14px;
+      font-size: 11px;
       font-weight: bold;
       cursor: pointer;
     }
 
     #savedSection {
-      width: 380px;
-      max-width: 96vw;
-      margin-top: 16px;
+      width: 240px;
+      max-width: 94vw;
+      margin-top: 10px;
     }
     .saved-header {
       display: flex;
       justify-content: space-between;
-      font-size: 12px;
+      font-size: 9px;
       font-weight: bold;
       color: #6b7280;
-      margin-bottom: 8px;
-      padding: 0 4px;
+      margin-bottom: 5px;
+      padding: 0 2px;
     }
     .note-item {
-      border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 10px;
+      border-radius: 7px;
+      padding: 7px 8px;
+      margin-bottom: 6px;
       border: 1px solid rgba(0, 0, 0, 0.15);
       position: relative;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06);
     }
     .del-note-btn {
       position: absolute;
-      top: 8px;
-      right: 10px;
+      top: 4px;
+      right: 6px;
       border: none;
       background: transparent;
       color: #111827;
-      font-size: 14px;
+      font-size: 10px;
       font-weight: bold;
       cursor: pointer;
     }
     .note-text {
       margin: 0;
-      padding-right: 20px;
-      font-size: 14px;
+      padding-right: 14px;
+      font-size: 11px;
       color: #111827;
       white-space: pre-wrap;
       word-break: break-word;
     }
     .note-img {
-      margin-top: 8px;
+      margin-top: 5px;
       max-width: 100%;
-      max-height: 150px;
-      border-radius: 8px;
+      max-height: 90px;
+      border-radius: 5px;
       background: #ffffff;
       border: 1px solid rgba(0, 0, 0, 0.15);
     }
     .note-audio {
-      margin-top: 8px;
+      margin-top: 5px;
       width: 100%;
-      height: 32px;
+      height: 22px;
     }
     .note-reminder {
-      margin-top: 8px;
+      margin-top: 4px;
       display: inline-block;
-      font-size: 11px;
+      font-size: 9px;
       background: rgba(255, 255, 255, 0.8);
-      padding: 2px 8px;
-      border-radius: 6px;
+      padding: 1px 5px;
+      border-radius: 4px;
       color: #111827;
     }
   </style>
 </head>
 <body>
 
-  <button type="button" id="reopenBtn" class="hidden">Open Sticky Note</button>
+  <button type="button" id="reopenBtn" class="hidden">Open Note</button>
 
   <div id="noteCard" class="color-yellow">
     <div id="dragHeader" class="drag-handle">
       <div class="title-wrap">
         <span class="grip-icon" title="Drag to move">::</span>
-        <div>
-          <span class="author-sub">శ్రీహరి డి</span>
-          <h1 class="app-title">Sticky Notes</h1>
-        </div>
+        <h1 class="app-title">Sticky Notes</h1>
       </div>
 
       <div id="topControls" class="top-controls">
@@ -380,15 +374,15 @@
     </div>
 
     <div id="textAreaWrapper">
-      <textarea id="noteText" lang="en" placeholder="Type note in English or use Telugu Voice..."></textarea>
+      <textarea id="noteText" lang="en" placeholder="Type note..."></textarea>
       <div class="voice-row">
-        <button type="button" id="teDictateBtn" class="te-btn">Telugu Voice to Text</button>
+        <button type="button" id="teDictateBtn" class="te-btn">Telugu Voice</button>
         <span id="speechStatus" class="speech-status"></span>
       </div>
     </div>
 
     <div id="drawAreaWrapper" class="hidden">
-      <canvas id="drawCanvas" width="340" height="160"></canvas>
+      <canvas id="drawCanvas" width="220" height="90"></canvas>
     </div>
 
     <div class="bottom-controls">
@@ -396,7 +390,7 @@
         <span>Alarm</span>
         <input id="reminderInput" type="datetime-local" />
       </div>
-      <button type="button" id="recordBtn" class="record-btn">Record Audio</button>
+      <button type="button" id="recordBtn" class="record-btn">Audio</button>
     </div>
 
     <div id="audioPreviewBox" class="hidden">
@@ -404,7 +398,7 @@
       <button type="button" id="delAudioBtn" class="del-audio-btn" title="Delete Audio">X</button>
     </div>
 
-    <button type="button" id="saveNoteBtn" class="save-btn">+ Save Sticky Note</button>
+    <button type="button" id="saveNoteBtn" class="save-btn">+ Save</button>
   </div>
 
   <div id="savedSection">
@@ -479,12 +473,12 @@
         isListeningTelugu = false;
         var btn = document.getElementById('teDictateBtn');
         btn.classList.remove('recording');
-        btn.textContent = 'Telugu Voice to Text';
+        btn.textContent = 'Telugu Voice';
       }
 
       function toggleTeluguSpeech() {
         if (!recognition) {
-          alert('This browser does not support Telugu speech-to-text. Use Record Audio instead.');
+          alert('This browser does not support Telugu speech-to-text. Use Audio instead.');
           return;
         }
         var btn = document.getElementById('teDictateBtn');
@@ -582,9 +576,9 @@
         var rect = canvas.getBoundingClientRect();
         if (rect.width > 0) {
           var temp = hasDrawing ? canvas.toDataURL() : null;
-          canvas.width = Math.max(200, Math.floor(rect.width));
-          canvas.height = 160;
-          ctx.lineWidth = 2.5;
+          canvas.width = Math.max(150, Math.floor(rect.width));
+          canvas.height = 90;
+          ctx.lineWidth = 2;
           ctx.lineCap = 'round';
           ctx.strokeStyle = '#111827';
           if (temp) {
@@ -684,7 +678,7 @@
           }
           isRecording = false;
           btn.classList.remove('recording');
-          btn.textContent = 'Record Audio';
+          btn.textContent = 'Audio';
         }
       }
 
@@ -747,15 +741,6 @@
         renderNotes();
       }
 
-      function escapeText(str) {
-        var s = String(str);
-        s = s.split('&').join('&');
-        s = s.split('<').join('<');
-        s = s.split('>').join('>');
-        s = s.split('"').join('"');
-        return s;
-      }
-
       function renderNotes() {
         var list = document.getElementById('notesList');
         var notes = getNotes();
@@ -765,9 +750,9 @@
           list.innerHTML = '';
           var emptyMsg = document.createElement('p');
           emptyMsg.style.textAlign = 'center';
-          emptyMsg.style.fontSize = '12px';
+          emptyMsg.style.fontSize = '10px';
           emptyMsg.style.color = '#9ca3af';
-          emptyMsg.style.padding = '12px 0';
+          emptyMsg.style.padding = '6px 0';
           emptyMsg.textContent = 'No saved notes yet.';
           list.appendChild(emptyMsg);
           return;
